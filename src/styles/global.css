@@ -407,16 +407,16 @@ textarea {
   flex-shrink: 0;
 }
 
-.brand-mark {
-  width: 36px;
-  height: 36px;
-  border-radius: 12px;
-  background: linear-gradient(145deg, var(--primary) 0%, #3a8b84 100%);
-  color: #fff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 6px 14px rgba(28, 91, 87, 0.24);
+.brand-logo {
+  display: block;
+  height: 48px;
+  width: auto;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.brand-logo--footer {
+  height: 58px;
 }
 
 .nav-desktop {

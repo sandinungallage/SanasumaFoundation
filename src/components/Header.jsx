@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronDown, HeartHandshake, Menu, PhoneCall, User, X } from 'lucide-react';
+import { ChevronDown, Menu, PhoneCall, User, X } from 'lucide-react';
 import { TRANSLATIONS } from '../data/siteData';
 
 export default function Header({
@@ -37,9 +37,12 @@ export default function Header({
             handleLink('#home');
           }}
         >
-          <span className="brand-mark" aria-hidden="true">
-            <HeartHandshake size={18} />
-          </span>
+          <img
+            src="/logo.png"
+            alt=""
+            className="brand-logo"
+            aria-hidden="true"
+          />
           <span>SanasumaFoundation</span>
         </a>
 

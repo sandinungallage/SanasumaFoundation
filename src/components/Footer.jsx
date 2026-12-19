@@ -1,5 +1,5 @@
 import React from 'react';
-import { HeartHandshake, Mail, Phone } from 'lucide-react';
+import { Mail, Phone } from 'lucide-react';
 
 export default function Footer({ onNavigate, onOpenEmergency }) {
   return (
@@ -7,10 +7,12 @@ export default function Footer({ onNavigate, onOpenEmergency }) {
       <div className="container">
         <div className="footer-grid">
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', marginBottom: '0.75rem' }}>
-              <span className="brand-mark" aria-hidden="true">
-                <HeartHandshake size={18} />
-              </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.7rem', marginBottom: '0.85rem' }}>
+              <img
+                src="/logo-light.png"
+                alt="Sanasuma Foundation"
+                className="brand-logo brand-logo--footer"
+              />
               <h3 style={{ margin: 0 }}>Sanasuma Foundation</h3>
             </div>
             <p style={{ fontWeight: 600, color: '#ffffff', marginBottom: '0.6rem' }}>
