@@ -141,6 +141,53 @@ img {
   }
 }
 
+/* Mind Play activities */
+.mp-row { display:flex; align-items:center; justify-content:space-between; gap:.75rem; flex-wrap:wrap; margin: .5rem 0 1rem; color:var(--ink-muted); font-size:.88rem; }
+.mp-tabs { display:flex; gap:.45rem; flex-wrap:wrap; }
+.mp-memory-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.65rem; max-width:420px; margin:1rem auto; }
+.mp-memory-grid.medium { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.mp-memory-card { aspect-ratio:1; border:1px solid var(--border); border-radius:14px; background:linear-gradient(145deg,#e8f1e9,#f6f1e7); color:var(--primary); font-size:clamp(1.4rem,5vw,2rem); cursor:pointer; box-shadow:var(--shadow-sm); }
+.mp-memory-card.shown { background:#fffdf8; border-color:var(--primary-mid); }
+.mp-memory-card.matched { background:var(--primary-soft); }
+.mp-success { text-align:center; color:var(--success); }
+.mp-pop-stage { height:min(54vh,380px); min-height:260px; position:relative; overflow:hidden; border-radius:20px; background:linear-gradient(#eff7f1,#f7f3eb); margin:1rem 0; isolation:isolate; }
+.mp-pop-bubble { position:absolute; left:var(--left); bottom:-60px; width:var(--size); height:var(--size); border-radius:50%; border:1px solid rgba(80,145,137,.48); background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.9),rgba(150,207,197,.23) 58%,rgba(119,174,167,.36)); box-shadow:inset -5px -5px 12px rgba(82,141,134,.12); animation:mp-rise 8s linear var(--delay) forwards; cursor:pointer; touch-action:manipulation; }
+.mp-pop-bubble.popped { animation:mp-pop .18s ease-out forwards; }
+@keyframes mp-rise { to { transform:translateY(-460px) translateX(12px); opacity:.1; } }
+@keyframes mp-pop { to { transform:scale(1.55); opacity:0; } }
+.mp-stage-hint { display:block; text-align:center; color:var(--ink-muted); font-size:.88rem; padding:.6rem; }
+.mp-garden { height:min(55vh,400px); min-height:280px; position:relative; overflow:hidden; border-radius:20px; background-color:#e9dfc8; background-image:radial-gradient(#d2c5a8 .7px,transparent .7px); background-size:8px 8px; touch-action:none; }
+.mp-garden-canvas { width:100%; height:100%; display:block; touch-action:none; }
+.mp-garden-help { position:absolute; top:.75rem; left:50%; transform:translateX(-50%); background:rgba(255,253,248,.78); padding:.25rem .7rem; border-radius:20px; font-size:.78rem; pointer-events:none; }
+.mp-stone { position:absolute; width:42px; height:30px; border:0; border-radius:55% 45% 50% 50%; background:radial-gradient(ellipse at 35% 25%,#b9b5a7,#77796f 70%); box-shadow:0 5px 7px #766e5a55; transform:translate(-50%,-50%); cursor:grab; touch-action:none; }
+.mp-mandala { display:block; width:min(100%,330px); margin:.5rem auto 1rem; overflow:visible; }
+.mp-mandala path,.mp-mandala circle { cursor:pointer; transition:fill .15s ease; }
+.mp-palette { display:flex; justify-content:center; gap:.6rem; flex-wrap:wrap; margin:1rem auto; }
+.mp-swatch { width:34px; height:34px; border:2px solid white; outline:1px solid var(--border-strong); border-radius:50%; cursor:pointer; }
+.mp-swatch.selected { outline:3px solid var(--primary); }
+.mp-generated { padding:.75rem 1rem; background:var(--primary-soft); border-radius:12px; font-size:.88rem; }
+.mp-sounds { display:grid; gap:.75rem; }
+.mp-sounds label { display:grid; grid-template-columns:4rem 1fr 3rem; align-items:center; gap:.7rem; }
+.mp-sounds input { accent-color:var(--primary); min-width:0; }
+.mp-sounds span { text-align:right; color:var(--ink-muted); font-size:.82rem; }
+.mp-grounding { padding:1.5rem 0 .5rem; text-align:center; }
+.mp-grounding h3 { margin:1rem 0; }
+.mp-grounding p { max-width:46ch; margin:0 auto 2rem; }
+.mp-ground-dots { display:flex; justify-content:center; gap:.55rem; margin:1rem 0 2rem; }
+.mp-ground-dots span { width:10px; height:10px; border-radius:50%; background:var(--border-strong); }
+.mp-ground-dots .current { background:var(--primary); transform:scale(1.25); }
+.mp-ground-dots .done { background:var(--primary-mid); }
+.mp-note-form { display:grid; gap:.55rem; }
+.mp-note-form label { font-weight:650; }
+.mp-note-form textarea { border:1px solid var(--border-strong); border-radius:12px; padding:.8rem; resize:vertical; color:var(--ink); background:#fffdf8; }
+.mp-note-form button { justify-self:start; }
+.mp-jar { margin-top:1rem; max-height:42vh; overflow:auto; }
+.mp-note { display:flex; justify-content:space-between; align-items:flex-start; gap:.75rem; padding:.75rem; margin:.55rem 0; background:var(--surface-soft); border-radius:12px; }
+.mp-note p { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; }
+.mp-note .btn { flex-shrink:0; }
+.mp-empty { text-align:center; padding:1.5rem; }
+@media (max-width:520px) { .mp-memory-grid { gap:.4rem; } .mp-memory-card { border-radius:10px; } .mp-note { flex-direction:column; } .mp-sounds label { grid-template-columns:3.3rem 1fr 2.4rem; gap:.4rem; } }
+
 .container {
   width: 100%;
   max-width: var(--container-max);
@@ -881,6 +928,53 @@ img {
   justify-content: center;
   text-align: center;
   box-shadow: 0 14px 32px rgba(28, 91, 87, 0.3);
+}
+
+/* Mind Play activity chooser and focused activity view */
+.mindplay-filters { display: flex; flex-wrap: wrap; gap: .55rem; margin: 0 0 1.35rem; }
+.mindplay-grid { gap: 1.15rem; }
+.mindplay-activity-card {
+  appearance: none;
+  width: 100%;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.mindplay-activity-card:hover, .mindplay-activity-card:focus-visible { transform: translateY(-2px); border-color: var(--primary); box-shadow: 0 12px 30px rgba(28, 91, 87, .09); }
+.mindplay-activity-card:focus-visible, .mindplay-close:focus-visible, .mindplay-filters button:focus-visible { outline: 3px solid rgba(28, 91, 87, .35); outline-offset: 3px; }
+.mindplay-card-icon { display: grid; place-items: center; width: 44px; height: 44px; color: var(--primary); background: var(--primary-soft); border-radius: 50%; margin-bottom: .85rem; }
+.mindplay-category { margin-bottom: .55rem; }
+.mindplay-card-title { font-family: var(--font-display); font-size: 1.28rem; margin-bottom: .35rem; }
+.mindplay-card-description { color: var(--ink-muted); font-size: .92rem; line-height: 1.5; }
+.mindplay-time { margin-top: auto; padding-top: 1rem; color: var(--ink-light); font-size: .82rem; }
+.mindplay-coming { color: var(--primary); }
+.mindplay-support { margin-top: 1.5rem; text-align: center; color: var(--ink-muted); font-size: .88rem; }
+.mindplay-support a { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
+.mindplay-overlay { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 1rem; background: rgba(19, 38, 35, .52); overflow-y: auto; }
+.mindplay-dialog { width: min(100%, 650px); max-height: calc(100vh - 2rem); overflow-y: auto; padding: clamp(1.15rem, 4vw, 2rem); box-shadow: 0 24px 70px rgba(16, 37, 33, .24); }
+.mindplay-dialog-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.mindplay-dialog-heading h2 { margin: .2rem 0 .5rem; }
+.mindplay-duration, .mindplay-controls { display: flex; flex-wrap: wrap; gap: .55rem; }
+.mindplay-breath-stage { margin: 1rem 0; min-height: 300px; }
+.mindplay-controls { justify-content: center; }
+.mindplay-breath-stage .bubble-ring { transition-duration: 4s, 4s; }
+.mindplay-breath-stage .bubble-ring.exhale { transition-duration: 6s, 6s; }
+@media (max-width: 560px) {
+  .mindplay-activity-card { min-height: 195px; }
+  .mindplay-dialog { padding: 1.15rem; }
+  .mindplay-breath-stage { min-height: 270px; padding-inline: .5rem; }
+  .mindplay-breath-stage .bubble-halo { width: 220px; height: 220px; }
+  .mindplay-breath-stage .bubble-ring { width: 190px; height: 190px; }
+  .mindplay-breath-stage .bubble-core { width: 128px; height: 128px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mindplay-activity-card, .mindplay-breath-stage *, .breathing-stage { transition: none !important; animation: none !important; }
+  .mindplay-activity-card:hover { transform: none; }
 }
 
 /* Equalizer bars for Sound Escape */

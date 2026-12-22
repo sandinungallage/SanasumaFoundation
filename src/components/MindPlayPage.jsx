@@ -1,519 +1,101 @@
-import React, { useEffect, useState } from 'react';
-import {
-  Check,
-  Droplets,
-  Moon,
-  Pause,
-  Play,
-  RefreshCw,
-  Sparkles,
-  Sun,
-  Volume2,
-  VolumeX,
-  Wind,
-} from 'lucide-react';
-import { GROUNDING_STEPS, KIND_THOUGHTS } from '../data/siteData';
-import { soundEngine } from '../utils/soundEngine';
+import React, { useEffect, useRef, useState } from 'react';
+import { Activity, Brush, Circle, CloudRain, Flower2, Leaf, Music2, Wind, X, Play, Pause, RotateCcw, Trash2, Undo2 } from 'lucide-react';
 
-const BREATH_PHASES = [
-  { key: 'inhale', label: 'Breathe in', seconds: 4 },
-  { key: 'hold', label: 'Hold gently', seconds: 2 },
-  { key: 'exhale', label: 'Breathe out', seconds: 6 },
+const ACTIVITIES = [
+  { id: 'breathing', name: 'Breathing Bubble', description: 'Follow a soft bubble as it grows and settles.', time: '1, 3 or 5 min', category: 'Breathe', icon: Wind },
+  { id: 'memory', name: 'Memory Match', description: 'Pair gentle nature cards at your own pace.', time: '3–5 min', category: 'Play', icon: Leaf },
+  { id: 'pop', name: 'Bubble Pop', description: 'Tap drifting bubbles and let them float away.', time: 'Anytime', category: 'Play', icon: Circle },
+  { id: 'garden', name: 'Zen Garden', description: 'Draw quiet patterns in a little patch of sand.', time: 'Anytime', category: 'Create', icon: Brush },
+  { id: 'colour', name: 'Calm Colouring', description: 'Add soft colours to simple mandala designs.', time: '5–10 min', category: 'Create', icon: Flower2 },
+  { id: 'sound', name: 'Sound Mixer', description: 'Blend rain, waves, birds and wind.', time: 'Anytime', category: 'Listen', icon: Music2 },
+  { id: 'grounding', name: '5-4-3-2-1 Grounding', description: 'Notice the present through your five senses.', time: '3–5 min', category: 'Breathe', icon: Activity },
+  { id: 'gratitude', name: 'Gratitude Jar', description: 'Keep small notes of things you appreciate.', time: 'Anytime', category: 'Create', icon: CloudRain },
+];
+const FILTERS = ['All', 'Breathe', 'Play', 'Create', 'Listen'];
+const PHASES = [{ label: 'Breathe in', key: 'inhale' }, { label: 'Pause softly', key: 'hold' }, { label: 'Breathe out', key: 'exhale' }];
+const NATURE = ['🌿', '🍃', '🌸', '🌼', '🍄', '🌙', '🌳', '🦋'];
+const SENSES = [
+  { title: '5 things you can see', prompt: 'Look around slowly. Name five things you can see, from the smallest detail to the widest view.' },
+  { title: '4 things you can feel', prompt: 'Notice four sensations: your feet on the floor, fabric on your skin, or air moving nearby.' },
+  { title: '3 things you can hear', prompt: 'Listen for three sounds. Let each one arrive without needing to change it.' },
+  { title: '2 things you can smell', prompt: 'Notice two scents, or two gentle breaths if no clear scent is nearby.' },
+  { title: '1 thing you can taste', prompt: 'Notice one taste in your mouth. Take a slow breath and let this moment be enough.' },
 ];
 
-const SOUND_TRACKS = [
-  { id: 'rain', label: 'Soft Rain', desc: 'Gentle patter on leaves' },
-  { id: 'waves', label: 'Ocean Waves', desc: 'Slow evening tide' },
-  { id: 'breeze', label: 'Forest Breeze', desc: 'Quiet air through trees' },
-  { id: 'bowl', label: 'Warm Singing Bowl', desc: 'Soft harmonic hum' },
-];
+function shuffledDeck(pairs) {
+  const deck = [...NATURE.slice(0, pairs), ...NATURE.slice(0, pairs)].map((icon, i) => ({ id: `${Date.now()}-${i}-${Math.random()}`, icon, pair: icon }));
+  for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+  return deck;
+}
 
-export default function MindPlayPage({ onOpenEmergency }) {
-  const [breathingActive, setBreathingActive] = useState(false);
-  const [phaseIndex, setPhaseIndex] = useState(0);
-  const [elapsedSec, setElapsedSec] = useState(0);
-  const [duskMode, setDuskMode] = useState(false);
-
-  const [activeSounds, setActiveSounds] = useState({});
-  const [volume, setVolume] = useState(0.45);
-
-  const [groundingIdx, setGroundingIdx] = useState(0);
-  const [thoughtIdx, setThoughtIdx] = useState(0);
-
-  const [ripples, setRipples] = useState([]);
-  const [floatingThoughts, setFloatingThoughts] = useState([]);
-  const [letGoNote, setLetGoNote] = useState('');
-
-  useEffect(() => {
-    if (!breathingActive) return undefined;
-
-    const currentPhase = BREATH_PHASES[phaseIndex];
-    const phaseTimer = setTimeout(() => {
-      setPhaseIndex((prev) => (prev + 1) % BREATH_PHASES.length);
-    }, currentPhase.seconds * 1000);
-
-    return () => clearTimeout(phaseTimer);
-  }, [breathingActive, phaseIndex]);
-
-  useEffect(() => {
-    if (!breathingActive) return undefined;
-    const interval = setInterval(() => {
-      setElapsedSec((prev) => prev + 1);
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [breathingActive]);
-
-  useEffect(() => {
-    return () => {
-      soundEngine.stopAll();
-    };
-  }, []);
-
-  const toggleSound = (id) => {
-    setActiveSounds((prev) => {
-      const nextOn = !prev[id];
-      if (nextOn) {
-        soundEngine.setVolume(volume);
-        soundEngine.startSound(id);
-      } else {
-        soundEngine.stopSound(id);
-      }
-      return { ...prev, [id]: nextOn };
-    });
+function MemoryGame() {
+  const [level, setLevel] = useState(6); const [deck, setDeck] = useState(() => shuffledDeck(6)); const [open, setOpen] = useState([]); const [matched, setMatched] = useState([]); const [busy, setBusy] = useState(false);
+  const playAgain = (pairs = level) => { setLevel(pairs); setDeck(shuffledDeck(pairs)); setOpen([]); setMatched([]); setBusy(false); };
+  const choose = (card) => {
+    if (busy || matched.includes(card.id) || open.includes(card.id)) return;
+    if (!open.length) { setOpen([card.id]); return; }
+    const first = deck.find((item) => item.id === open[0]);
+    if (first?.pair === card.pair) { setOpen([]); setMatched((value) => [...value, first.id, card.id]); }
+    else { setOpen([...open, card.id]); setBusy(true); window.setTimeout(() => { setOpen([]); setBusy(false); }, 850); }
   };
+  return <div><div className="mp-row"><div className="mp-tabs" role="group" aria-label="Difficulty">{[6, 8].map((count) => <button key={count} type="button" className={`btn btn-sm ${level === count ? 'btn-primary' : 'btn-outline'}`} aria-pressed={level === count} onClick={() => playAgain(count)}>{count === 6 ? 'Easy · 6 pairs' : 'Medium · 8 pairs'}</button>)}</div><span aria-live="polite">{matched.length / 2} of {level} pairs</span></div><div className={`mp-memory-grid ${level === 8 ? 'medium' : ''}`}>{deck.map((card) => { const shown = open.includes(card.id) || matched.includes(card.id); return <button key={card.id} className={`mp-memory-card ${shown ? 'shown' : ''} ${matched.includes(card.id) ? 'matched' : ''}`} type="button" aria-label={shown ? `${card.pair}${matched.includes(card.id) ? ', matched' : ''}` : 'Hidden nature card'} aria-pressed={shown} onClick={() => choose(card)}>{shown ? card.icon : '✦'}</button>; })}</div><div className="mindplay-controls"><button type="button" className="btn btn-primary" onClick={() => playAgain()}><RotateCcw size={15}/> Play again</button></div>{matched.length === level * 2 && <p className="mp-success" role="status">Every pair found. Lovely noticing.</p>}</div>;
+}
 
-  const handleVolumeChange = (val) => {
-    setVolume(val);
-    soundEngine.setVolume(val);
-  };
+function BubblePop() {
+  const [bubbles, setBubbles] = useState([]); const [popped, setPopped] = useState([]); const counter = useRef(0);
+  useEffect(() => { const id = window.setInterval(() => { setBubbles((items) => [...items.filter((b) => Date.now() - b.born < 8500), { id: ++counter.current, left: 5 + Math.random() * 86, size: 30 + Math.random() * 48, born: Date.now() }].slice(-18)); }, 800); return () => window.clearInterval(id); }, []);
+  const pop = (id) => { setPopped((v) => [...v, id]); window.setTimeout(() => { setBubbles((items) => items.filter((b) => b.id !== id)); setPopped((v) => v.filter((x) => x !== id)); }, 180); };
+  return <div className="mp-pop-stage" aria-label="Bubbles rise here. Tap or press Enter to pop them">{bubbles.map((b) => <button key={b.id} type="button" className={`mp-pop-bubble ${popped.includes(b.id) ? 'popped' : ''}`} style={{ '--left': `${b.left}%`, '--size': `${b.size}px`, '--delay': `${(b.id % 5) * -.6}s` }} onClick={() => pop(b.id)} aria-label="Pop bubble" />)}<span className="mp-stage-hint">Tap a bubble · or simply watch</span></div>;
+}
 
-  const handleStopAllSounds = () => {
-    soundEngine.stopAll();
-    setActiveSounds({});
-  };
+function ZenGarden() {
+  const canvasRef = useRef(null); const drawing = useRef(false); const [stones, setStones] = useState([{ x: 22, y: 34 }, { x: 73, y: 62 }, { x: 48, y: 76 }]); const [drag, setDrag] = useState(-1); const [lines, setLines] = useState([]); const current = useRef(null);
+  const point = (e) => { const c = canvasRef.current, r = c.getBoundingClientRect(); return { x: (e.clientX - r.left) * c.width / r.width, y: (e.clientY - r.top) * c.height / r.height }; };
+  const start = (e) => { if (e.target.closest('.mp-stone')) return; drawing.current = true; current.current = [point(e)]; canvasRef.current.setPointerCapture(e.pointerId); };
+  const move = (e) => { if (drag >= 0) { const p = point(e), c = canvasRef.current; setStones((s) => s.map((v, i) => i === drag ? { x: p.x / c.width * 100, y: p.y / c.height * 100 } : v)); return; } if (drawing.current) { current.current.push(point(e)); const c = canvasRef.current, ctx = c.getContext('2d'), p = current.current; ctx.strokeStyle = 'rgba(119, 104, 76, .43)'; ctx.lineWidth = 2 * c.width / c.getBoundingClientRect().width; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(...p[p.length - 2]); ctx.lineTo(...p[p.length - 1]); ctx.stroke(); } };
+  const stop = () => { drawing.current = false; if (current.current?.length > 1) setLines((v) => [...v, current.current]); current.current = null; setDrag(-1); };
+  const reset = () => { const c = canvasRef.current; c.getContext('2d').clearRect(0, 0, c.width, c.height); setStones([{ x: 22, y: 34 }, { x: 73, y: 62 }, { x: 48, y: 76 }]); setLines([]); };
+  return <div><div className="mp-garden" role="application" aria-label="Sand garden. Drag to rake lines; drag stones to move them."><canvas className="mp-garden-canvas" ref={canvasRef} width="900" height="460" onPointerDown={start} onPointerMove={move} onPointerUp={stop} onPointerCancel={stop}/><span className="mp-garden-help">Drag across the sand to rake</span>{stones.map((s, i) => <button key={i} type="button" className="mp-stone" style={{ left: `${s.x}%`, top: `${s.y}%` }} onPointerDown={(e) => { e.stopPropagation(); setDrag(i); canvasRef.current.setPointerCapture(e.pointerId); }} onPointerMove={move} onPointerUp={stop} aria-label={`Stone ${i + 1}, draggable`} />)}</div><div className="mindplay-controls"><button type="button" className="btn btn-outline" onClick={reset}><RotateCcw size={15}/> Reset garden</button></div></div>;
+}
 
-  const currentPhase = breathingActive ? BREATH_PHASES[phaseIndex] : null;
-  const remainingSuggested = Math.max(0, 180 - elapsedSec);
-  const formatClock = (sec) => {
-    const m = Math.floor(sec / 60);
-    const s = sec % 60;
-    return `${m}:${String(s).padStart(2, '0')}`;
-  };
+function Mandala({ type, fills, onFill }) {
+  const colors = (i) => fills[`${type}-${i}`] || '#fffdf8';
+  const petals = Array.from({ length: 12 }, (_, i) => { const angle = i * 30; return <path key={`p${i}`} d="M100 39 C84 63 84 83 100 98 C116 83 116 63 100 39Z" transform={`rotate(${angle} 100 100)`} fill={colors(i)} onClick={() => onFill(`${type}-${i}`)} />; });
+  const rings = Array.from({ length: 8 }, (_, i) => <circle key={`r${i}`} cx="100" cy="100" r={17 + i * 9} fill="none" stroke="#687b70" strokeWidth="1.3" />);
+  return <svg className="mp-mandala" viewBox="0 0 200 200" role="img" aria-label={`Mandala design ${type + 1}. Tap a section to colour it.`}><circle cx="100" cy="100" r="96" fill="#fffdf8" stroke="#687b70" strokeWidth="1.4" />{type === 0 ? petals : type === 1 ? [...petals].reverse() : petals.map((p, i) => <g key={i} transform={`scale(${i % 2 ? '.92' : '1'}) translate(${i % 2 ? '8' : '0'} ${i % 2 ? '8' : '0'})`}>{p}</g>)}{rings.map((r, i) => <g key={i} onClick={() => onFill(`${type}-ring-${i}`)}>{React.cloneElement(r, { stroke: fills[`${type}-ring-${i}`] || '#687b70', strokeWidth: fills[`${type}-ring-${i}`] ? 8 : 1.3 })}</g>)}<circle cx="100" cy="100" r="12" fill={colors(12)} onClick={() => onFill(`${type}-12`)} /></svg>;
+}
 
-  const handlePondClick = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    const id = `rip-${Date.now()}-${Math.random()}`;
-    setRipples((prev) => [...prev.slice(-10), { id, x, y }]);
-    if (letGoNote.trim()) {
-      setFloatingThoughts((prev) => [
-        ...prev.slice(-4),
-        { id: `th-${Date.now()}`, x, y, text: letGoNote.trim() },
-      ]);
-      setLetGoNote('');
-    }
-  };
+function SoundMixer() {
+  const audio = useRef(null); const nodes = useRef({}); const [levels, setLevels] = useState({ Rain: 0, Waves: 0, Birds: 0, Wind: 0 });
+  const ensure = () => { if (!audio.current) { const Ctx = window.AudioContext || window.webkitAudioContext; if (Ctx) audio.current = new Ctx(); } if (audio.current?.state === 'suspended') audio.current.resume(); return audio.current; };
+  const setSound = (name, value) => { const ctx = ensure(); setLevels((v) => ({ ...v, [name]: Number(value) })); if (!ctx) return; let node = nodes.current[name]; if (!node) { const gain = ctx.createGain(); gain.gain.value = 0; gain.connect(ctx.destination); let source; if (name === 'Birds') { source = ctx.createOscillator(); source.type = 'sine'; source.frequency.value = 880; const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 0.32; lg.gain.value = 280; lfo.connect(lg); lg.connect(source.frequency); lfo.start(); } else { const buffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), data = buffer.getChannelData(0); for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1; source = ctx.createBufferSource(); source.buffer = buffer; source.loop = true; if (name === 'Waves') { const filter = ctx.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 450; source.connect(filter); filter.connect(gain); } else { const filter = ctx.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = name === 'Wind' ? 320 : 1500; source.connect(filter); filter.connect(gain); } } if (name === 'Birds') source.connect(gain); source.start(); node = nodes.current[name] = { gain }; } node.gain.gain.setTargetAtTime(Number(value) / 100 * 0.16, ctx.currentTime, 0.12); };
+  const stopAll = () => { Object.values(nodes.current).forEach(({ gain }) => gain.gain.setTargetAtTime(0, audio.current.currentTime, .06)); setLevels({ Rain: 0, Waves: 0, Birds: 0, Wind: 0 }); };
+  useEffect(() => () => { Object.values(nodes.current).forEach(({ gain }) => { try { gain.disconnect(); } catch {} }); if (audio.current) audio.current.close(); }, []);
+  return <div><p className="mp-generated">All four sounds are generated live with the Web Audio API; no audio files are used.</p><div className="mp-sounds">{Object.keys(levels).map((name) => <label key={name}>{name}<input type="range" min="0" max="100" value={levels[name]} onChange={(e) => setSound(name, e.target.value)} aria-label={`${name} volume`} /><span>{levels[name]}%</span></label>)}</div><div className="mindplay-controls"><button type="button" className="btn btn-outline" onClick={stopAll}><Pause size={15}/> Stop all</button></div></div>;
+}
 
-  const anySoundPlaying = Object.values(activeSounds).some(Boolean);
-
-  return (
-    <div id="mindplay">
-      <section className="hero" style={{ paddingBottom: '2.5rem' }}>
-        <div className="container">
-          <span className="eyebrow">MindPlay</span>
-          <h1>
-            A gentle place to <span className="serif-italic">pause</span>
-          </h1>
-          <p style={{ maxWidth: '60ch', fontSize: '1.05rem' }}>
-            Short, calm activities for a mental break. Play for a minute or an hour. Nothing is
-            timed, scored or lost.
-          </p>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-            <span className="badge badge-primary">
-              <Check size={13} /> No scores
-            </span>
-            <span className="badge badge-primary">
-              <Check size={13} /> No streaks
-            </span>
-            <span className="badge badge-primary">
-              <Check size={13} /> Sound off by default
-            </span>
-            <span className="badge badge-primary">
-              <Check size={13} /> Leave any time
-            </span>
-          </div>
-        </div>
-      </section>
-
-      {/* Breathing bubble & Sound escape */}
-      <section className="section section-soft" style={{ paddingTop: '2.5rem' }}>
-        <div className="container">
-          <div className="grid grid-2" style={{ gap: '1.75rem', alignItems: 'start' }}>
-            {/* Breathing bubble */}
-            <div className="card" style={{ padding: '1.85rem' }}>
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  gap: '0.5rem',
-                  marginBottom: '0.35rem',
-                }}
-              >
-                <h2 style={{ marginBottom: 0 }}>Breathing bubble</h2>
-                <button
-                  type="button"
-                  className="btn btn-sm btn-outline"
-                  onClick={() => setDuskMode((v) => !v)}
-                  title="Dim breathing backdrop for tired eyes"
-                >
-                  {duskMode ? <Sun size={14} /> : <Moon size={14} />}
-                  {duskMode ? 'Daylight' : 'Soft dusk'}
-                </button>
-              </div>
-              <p>
-                Breathe in as the bubble grows, and out as it softens. Stop at any moment.
-              </p>
-
-              <div className={`breathing-stage ${duskMode ? 'dusk' : ''}`} style={{ marginBottom: '1.15rem' }}>
-                <div className={`bubble-halo ${breathingActive ? '' : 'idle'}`}>
-                  <div className={`bubble-ring ${currentPhase ? currentPhase.key : ''}`}>
-                    <div className="bubble-core">
-                      <strong style={{ fontSize: '1.12rem' }}>
-                        {currentPhase ? currentPhase.label : 'Ready'}
-                      </strong>
-                      <span style={{ fontSize: '0.88rem', opacity: 0.9 }}>
-                        {formatClock(remainingSuggested)}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  gap: '0.75rem',
-                  flexWrap: 'wrap',
-                  marginBottom: '0.75rem',
-                }}
-              >
-                <div style={{ display: 'flex', gap: '0.6rem' }}>
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    onClick={() => setBreathingActive((v) => !v)}
-                  >
-                    {breathingActive ? <Pause size={16} /> : <Play size={16} />}
-                    {breathingActive ? 'Pause' : 'Start breathing'}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-outline"
-                    onClick={() => {
-                      setBreathingActive(false);
-                      setPhaseIndex(0);
-                      setElapsedSec(0);
-                    }}
-                  >
-                    <RefreshCw size={15} /> Reset
-                  </button>
-                </div>
-              </div>
-
-              <p style={{ fontSize: '0.82rem', color: 'var(--ink-light)', marginBottom: 0 }}>
-                Suggested break: about 3 minutes. You can leave at any time.
-              </p>
-            </div>
-
-            {/* Sound escape */}
-            <div className="card" style={{ padding: '1.85rem' }}>
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  gap: '0.5rem',
-                }}
-              >
-                <h2 style={{ marginBottom: '0.35rem' }}>Sound escape</h2>
-                {anySoundPlaying && (
-                  <button
-                    type="button"
-                    className="btn btn-sm btn-outline"
-                    onClick={handleStopAllSounds}
-                  >
-                    <VolumeX size={14} /> Mute all
-                  </button>
-                )}
-              </div>
-              <p>Soft sounds to settle into. Sound is off until you choose to play.</p>
-
-              <div style={{ display: 'grid', gap: '0.65rem', marginBottom: '1.25rem' }}>
-                {SOUND_TRACKS.map((track) => {
-                  const isOn = Boolean(activeSounds[track.id]);
-                  return (
-                    <button
-                      key={track.id}
-                      type="button"
-                      onClick={() => toggleSound(track.id)}
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        padding: '0.9rem 1.05rem',
-                        borderRadius: 'var(--radius-md)',
-                        border: `1.5px solid ${isOn ? 'var(--primary)' : 'var(--border)'}`,
-                        background: isOn ? 'var(--primary-soft)' : 'var(--surface-soft)',
-                        cursor: 'pointer',
-                        textAlign: 'left',
-                        transition: 'all 0.16s ease',
-                      }}
-                    >
-                      <div>
-                        <strong style={{ display: 'block', color: 'var(--ink)' }}>
-                          {track.label}
-                        </strong>
-                        <span style={{ fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
-                          {track.desc}
-                        </span>
-                      </div>
-                      <span className={`badge ${isOn ? 'badge-primary' : ''}`}>
-                        {isOn ? (
-                          <span className="eq-bars" aria-hidden="true">
-                            <span />
-                            <span />
-                            <span />
-                          </span>
-                        ) : (
-                          <Play size={13} />
-                        )}
-                        {isOn ? 'Playing' : 'Off'}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="form-group" style={{ marginBottom: '0.75rem' }}>
-                <label className="form-label" htmlFor="sound-volume">
-                  <Volume2 size={14} style={{ verticalAlign: 'middle', marginRight: 5 }} />
-                  Volume ({Math.round(volume * 100)}%)
-                </label>
-                <input
-                  id="sound-volume"
-                  type="range"
-                  min="0"
-                  max="1"
-                  step="0.05"
-                  value={volume}
-                  onChange={(e) => handleVolumeChange(Number(e.target.value))}
-                  style={{ accentColor: 'var(--primary)' }}
-                />
-              </div>
-
-              <p style={{ fontSize: '0.82rem', color: 'var(--ink-light)', marginBottom: 0 }}>
-                These sounds are made on your device and need no internet.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* All activities */}
-      <section className="section">
-        <div className="container">
-          <div className="section-header">
-            <span className="eyebrow">Calm breaks</span>
-            <h2>All activities</h2>
-          </div>
-
-          <div className="grid grid-3" style={{ gap: '1.5rem' }}>
-            {/* 5-4-3-2-1 Grounding */}
-            <div className="card">
-              <span className="badge badge-primary" style={{ marginBottom: '0.75rem' }}>
-                <Wind size={13} /> Sensory Grounding
-              </span>
-              <h3>5-4-3-2-1 Grounding</h3>
-              <div
-                style={{
-                  padding: '1.15rem',
-                  borderRadius: 'var(--radius-md)',
-                  background: 'var(--surface-soft)',
-                  border: '1px solid var(--border)',
-                  marginBottom: '1rem',
-                  minHeight: 130,
-                }}
-              >
-                <div
-                  style={{
-                    fontFamily: 'var(--font-display)',
-                    fontSize: '1.45rem',
-                    color: 'var(--primary)',
-                    marginBottom: '0.35rem',
-                  }}
-                >
-                  {GROUNDING_STEPS[groundingIdx].count} · {GROUNDING_STEPS[groundingIdx].sense}
-                </div>
-                <p style={{ marginBottom: 0, color: 'var(--ink)' }}>
-                  {GROUNDING_STEPS[groundingIdx].prompt}
-                </p>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <button
-                  type="button"
-                  className="btn btn-sm btn-outline"
-                  onClick={() => setGroundingIdx((i) => (i + 1) % GROUNDING_STEPS.length)}
-                >
-                  Next step →
-                </button>
-                <span style={{ fontSize: '0.8rem', color: 'var(--ink-light)' }}>
-                  {groundingIdx + 1} of {GROUNDING_STEPS.length}
-                </span>
-              </div>
-            </div>
-
-            {/* Quiet Ripple Pond */}
-            <div className="card">
-              <span className="badge badge-primary" style={{ marginBottom: '0.75rem' }}>
-                <Droplets size={13} /> Interactive Water
-              </span>
-              <h3>Quiet Ripple Pond</h3>
-              <p style={{ fontSize: '0.86rem' }}>
-                Tap the water to send a slow ripple. Optional: type a worry and tap the pond to
-                watch it gently fade.
-              </p>
-              <input
-                className="input"
-                placeholder="Optional thought to set down..."
-                value={letGoNote}
-                onChange={(e) => setLetGoNote(e.target.value)}
-                style={{ marginBottom: '0.7rem', padding: '0.52rem 0.78rem' }}
-              />
-              <div
-                className="ripple-pond"
-                role="button"
-                tabIndex={0}
-                aria-label="Tap to create a calm water ripple"
-                onClick={handlePondClick}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    setRipples((prev) => [
-                      ...prev.slice(-10),
-                      { id: `rip-${Date.now()}`, x: 140, y: 110 },
-                    ]);
-                  }
-                }}
-              >
-                {ripples.map((r) => (
-                  <span key={r.id} className="pond-ripple" style={{ left: r.x, top: r.y }} />
-                ))}
-                {floatingThoughts.map((ft) => (
-                  <span
-                    key={ft.id}
-                    className="pond-floating-thought"
-                    style={{ left: ft.x, top: ft.y }}
-                  >
-                    {ft.text}
-                  </span>
-                ))}
-                <span
-                  style={{
-                    position: 'absolute',
-                    bottom: 10,
-                    left: 12,
-                    fontSize: '0.78rem',
-                    color: 'var(--primary)',
-                    opacity: 0.78,
-                  }}
-                >
-                  Tap anywhere on the water
-                </span>
-              </div>
-            </div>
-
-            {/* Kind Thought Cards */}
-            <div
-              className="card"
-              style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}
-            >
-              <div>
-                <span className="badge badge-primary" style={{ marginBottom: '0.75rem' }}>
-                  <Sparkles size={13} /> Gentle Reminder
-                </span>
-                <h3>Kind thought cards</h3>
-                <div
-                  style={{
-                    padding: '1.35rem',
-                    borderRadius: 'var(--radius-md)',
-                    background: 'linear-gradient(145deg, #f6f1e7 0%, #efe9dc 100%)',
-                    border: '1px solid var(--border)',
-                    minHeight: 155,
-                    display: 'flex',
-                    alignItems: 'center',
-                  }}
-                >
-                  <p
-                    style={{
-                      fontFamily: 'var(--font-display)',
-                      fontSize: '1.12rem',
-                      fontStyle: 'italic',
-                      color: 'var(--ink)',
-                      marginBottom: 0,
-                    }}
-                  >
-                    &ldquo;{KIND_THOUGHTS[thoughtIdx]}&rdquo;
-                  </p>
-                </div>
-              </div>
-              <div
-                style={{
-                  marginTop: '1rem',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                }}
-              >
-                <button
-                  type="button"
-                  className="btn btn-sm btn-secondary"
-                  onClick={() => setThoughtIdx((i) => (i + 1) % KIND_THOUGHTS.length)}
-                >
-                  Another card →
-                </button>
-                <span style={{ fontSize: '0.8rem', color: 'var(--ink-light)' }}>
-                  {thoughtIdx + 1} / {KIND_THOUGHTS.length}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Disclaimer */}
-          <div
-            className="card"
-            style={{
-              marginTop: '2rem',
-              background: 'var(--surface-soft)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '1rem',
-              flexWrap: 'wrap',
-            }}
-          >
-            <p style={{ margin: 0, fontSize: '0.9rem' }}>
-              Mind Play is for relaxation. It is not a treatment for any condition. If you feel
-              unsafe, use the Need help now? button.
-            </p>
-            <button type="button" className="btn btn-sm btn-urgent" onClick={onOpenEmergency}>
-              Need help now?
-            </button>
-          </div>
-        </div>
-      </section>
-    </div>
-  );
+export default function MindPlayPage() {
+  const [filter, setFilter] = useState('All'); const [opened, setOpened] = useState(null); const [duration, setDuration] = useState(3); const [active, setActive] = useState(false); const [phase, setPhase] = useState(0); const [elapsed, setElapsed] = useState(0); const dialogRef = useRef(null); const visible = ACTIVITIES.filter((item) => filter === 'All' || item.category === filter);
+  const [groundStep, setGroundStep] = useState(0); const [notes, setNotes] = useState(() => { try { return JSON.parse(localStorage.getItem('mindplay-gratitude') || '[]'); } catch { return []; } }); const [note, setNote] = useState(''); const [design, setDesign] = useState(0); const [colour, setColour] = useState('#e9a78f'); const [fills, setFills] = useState({}); const [pops, setPops] = useState(false);
+  useEffect(() => { if (!active || opened !== 'breathing') return; const id = setInterval(() => { setElapsed((v) => { const next = v + 1; if (next >= duration * 60) setActive(false); const cycle = next % 12; setPhase(cycle < 4 ? 0 : cycle < 6 ? 1 : 2); return next; }); }, 1000); return () => clearInterval(id); }, [active, opened, duration]);
+  useEffect(() => { if (!opened) return; const previous = document.activeElement; dialogRef.current?.focus(); const key = (e) => { if (e.key === 'Escape') closeActivity(); }; document.addEventListener('keydown', key); return () => { document.removeEventListener('keydown', key); previous?.focus?.(); }; }, [opened]);
+  useEffect(() => { try { localStorage.setItem('mindplay-gratitude', JSON.stringify(notes)); } catch { /* storage may be unavailable in a restricted browser */ } }, [notes]);
+  useEffect(() => { if (opened !== 'pop') setPops(false); else setPops(true); }, [opened]);
+  const closeActivity = () => { setActive(false); setOpened(null); };
+  const reset = () => { setActive(false); setElapsed(0); setPhase(0); };
+  const remaining = Math.max(0, duration * 60 - elapsed); const clock = `${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, '0')}`; const activeItem = ACTIVITIES.find((item) => item.id === opened);
+  const addNote = (e) => { e.preventDefault(); if (note.trim()) { setNotes((v) => [{ id: Date.now(), text: note.trim() }, ...v]); setNote(''); } };
+  return <div id="mindplay">
+    <section className="hero" style={{ paddingBottom: '2.5rem' }}><div className="container"><span className="eyebrow">Mind Play</span><h1>A gentle place to <span className="serif-italic">pause</span></h1><p style={{ maxWidth: '60ch', fontSize: '1.05rem' }}>Short, calm activities for a mental break. Choose what feels right and leave whenever you like.</p><p style={{ color: 'var(--ink-muted)', fontSize: '.88rem', marginBottom: 0 }}>No scores, streaks or pressure. Sound stays off until you choose to turn it on.</p></div></section>
+    <section className="section section-soft"><div className="container"><div className="section-header"><span className="eyebrow">A little time for you</span><h2>Choose an activity</h2></div><div className="mindplay-filters" role="group" aria-label="Filter activities">{FILTERS.map((item) => <button key={item} type="button" className={`btn btn-sm ${filter === item ? 'btn-primary' : 'btn-outline'}`} aria-pressed={filter === item} onClick={() => setFilter(item)}>{item}</button>)}</div><div className="grid grid-3 mindplay-grid">{visible.map(({ id, name, description, time, category, icon: Icon }) => <button key={id} type="button" className="card mindplay-activity-card" onClick={() => setOpened(id)} aria-label={`${name}. ${description} Time needed: ${time}. Open activity`}><span className="mindplay-card-icon"><Icon size={21} strokeWidth={1.7}/></span><span className="badge badge-primary mindplay-category">{category}</span><strong className="mindplay-card-title">{name}</strong><span className="mindplay-card-description">{description}</span><span className="mindplay-time">{time}</span></button>)}</div><div className="mindplay-support"><span>Need to talk to someone?</span> <a href="#contact">Visit our contact and support page</a></div></div></section>
+    {activeItem && <div className="mindplay-overlay" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) closeActivity(); }}><section className="mindplay-dialog card" role="dialog" aria-modal="true" aria-labelledby="mindplay-dialog-title" tabIndex={-1} ref={dialogRef}><div className="mindplay-dialog-heading"><div><span className="eyebrow">{activeItem.category}</span><h2 id="mindplay-dialog-title">{activeItem.name}</h2></div><button type="button" className="btn btn-sm btn-outline mindplay-close" onClick={closeActivity} aria-label="Close activity"><X size={18}/> Close</button></div>
+      {opened === 'breathing' && <><p>Let the circle guide a comfortable, unhurried breath. You can pause or leave at any time.</p><div className="mindplay-duration" role="group" aria-label="Choose session length">{[1, 3, 5].map((v) => <button key={v} type="button" className={`btn btn-sm ${duration === v ? 'btn-primary' : 'btn-outline'}`} aria-pressed={duration === v} onClick={() => { setDuration(v); reset(); }}>{v} minute{v > 1 ? 's' : ''}</button>)}</div><div className="breathing-stage mindplay-breath-stage" aria-live="polite"><div className={`bubble-halo ${active ? '' : 'idle'}`}><div className={`bubble-ring ${active ? PHASES[phase].key : ''}`}><div className="bubble-core"><strong>{active ? PHASES[phase].label : 'Ready'}</strong><span>{clock}</span></div></div></div></div><div className="mindplay-controls"><button type="button" className="btn btn-primary" onClick={() => setActive((v) => !v)}>{active ? <Pause size={16}/> : <Play size={16}/ >}{active ? 'Pause' : 'Begin'}</button><button type="button" className="btn btn-outline" onClick={reset}><RotateCcw size={15}/> Reset</button></div></>}
+      {opened === 'memory' && <MemoryGame/>}{opened === 'pop' && pops && <BubblePop/>}{opened === 'garden' && <ZenGarden/>}
+      {opened === 'colour' && <div><div className="mp-row"><div className="mp-tabs" role="group" aria-label="Mandala design">{[0, 1, 2].map((v) => <button type="button" key={v} className={`btn btn-sm ${design === v ? 'btn-primary' : 'btn-outline'}`} aria-pressed={design === v} onClick={() => setDesign(v)}>Design {v + 1}</button>)}</div></div><Mandala type={design} fills={fills} onFill={(key) => setFills((v) => ({ ...v, [key]: colour }))}/><div className="mp-palette" role="group" aria-label="Colour palette">{['#e9a78f', '#e9cf79', '#83b5a0', '#88a9c8', '#b19ac8', '#d9869b', '#f4eee2'].map((c) => <button key={c} type="button" className={`mp-swatch ${colour === c ? 'selected' : ''}`} style={{ backgroundColor: c }} aria-label={`Select colour ${c}`} aria-pressed={colour === c} onClick={() => setColour(c)}/>)}</div><div className="mindplay-controls"><button type="button" className="btn btn-outline" onClick={() => setFills((v) => { const keys = Object.keys(v); keys.pop(); const n = {}; keys.forEach((k) => n[k] = v[k]); return n; })}><Undo2 size={15}/> Undo</button><button type="button" className="btn btn-outline" onClick={() => setFills({})}><RotateCcw size={15}/> Clear</button></div><p className="mp-stage-hint">Tap a section to colour it.</p></div>}
+      {opened === 'sound' && <SoundMixer/>}
+      {opened === 'grounding' && <div className="mp-grounding" aria-live="polite"><span className="eyebrow">Step {groundStep + 1} of 5</span><h3>{SENSES[groundStep].title}</h3><p>{SENSES[groundStep].prompt}</p><div className="mp-ground-dots">{SENSES.map((s, i) => <span key={s.title} className={i === groundStep ? 'current' : i < groundStep ? 'done' : ''}/>)}</div><div className="mindplay-controls"><button type="button" className="btn btn-outline" disabled={groundStep === 0} onClick={() => setGroundStep((v) => v - 1)}>Back</button>{groundStep < 4 ? <button type="button" className="btn btn-primary" onClick={() => setGroundStep((v) => v + 1)}>Next</button> : <button type="button" className="btn btn-primary" onClick={() => setGroundStep(0)}>Finish gently · Begin again</button>}</div></div>}
+      {opened === 'gratitude' && <div><p>Add a small thing you appreciate. Your notes stay on this device.</p><form className="mp-note-form" onSubmit={addNote}><label htmlFor="gratitude-note">A gratitude note</label><textarea id="gratitude-note" rows="3" maxLength="500" value={note} onChange={(e) => setNote(e.target.value)} placeholder="A warm cup of tea, a kind message…"/><button className="btn btn-primary" type="submit">Add to the jar</button></form><div className="mp-jar" aria-label={`${notes.length} gratitude notes`}>{notes.length ? notes.map((n) => <article className="mp-note" key={n.id}><p>{n.text}</p><button type="button" className="btn btn-sm btn-outline" onClick={() => setNotes((v) => v.filter((x) => x.id !== n.id))} aria-label={`Delete note: ${n.text}`}><Trash2 size={15}/> Delete</button></article>) : <p className="mp-empty">Your jar is ready for a little good thing.</p>}</div></div>}
+    </section></div>}
+    <section className="section" style={{ paddingTop: '1.5rem' }}><div className="container"><p style={{ margin: 0, color: 'var(--ink-muted)', fontSize: '.88rem' }}>Mind Play is for relaxation and enjoyment. It is not a treatment for any condition.</p></div></section>
+  </div>;
 }
