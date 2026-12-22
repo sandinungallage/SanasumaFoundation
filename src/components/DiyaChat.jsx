@@ -30,6 +30,16 @@ const QUICK_PROMPTS = [
   'Request a workshop for my school',
 ];
 
+const MOOD_CHOICES = [
+  { label: 'Good', icon: '🙂' },
+  { label: 'Okay', icon: '😐' },
+  { label: 'Stressed', icon: '😣' },
+  { label: 'Sad', icon: '😔' },
+  { label: 'Angry', icon: '😠' },
+  { label: 'Tired', icon: '😴' },
+  { label: 'Not sure', icon: '🤔' },
+];
+
 function InlineBreathingCard() {
   const [running, setRunning] = useState(false);
   const [phaseIdx, setPhaseIdx] = useState(0);
@@ -129,15 +139,13 @@ export default function DiyaChat({
 
   const buildWelcome = () => {
     const namePart = firstName ? ` ${firstName}` : '';
-    const moodPart = latestMoodLabel
-      ? ` I noticed you checked in as "${latestMoodLabel}" recently—take your time here.`
-      : '';
     return [
       {
         id: 'm1',
         from: 'diya',
-        text: `Ayubowan / Vanakkam / Hello${namePart}. I am Diya, trained to guide you around Sanasuma Foundation in English, සිංහල or தமிழ்.${moodPart} How can I support you today?`,
-        followUps: QUICK_PROMPTS,
+        text: `Ayubowan / Vanakkam / Hello${namePart}. I’m Diya. How has your day been so far—how was your sleep, have you eaten, and how are study or work and rest going? You can answer in English, සිංහල, தமிழ், or a mix.`,
+        followUps: ['Sleep was okay', 'I ate today', 'Study or work is a lot', 'I had some rest'],
+        showMoodChoices: true,
       },
     ];
   };
@@ -168,7 +176,8 @@ export default function DiyaChat({
     const ctx = {
       lang,
       firstName,
-      latestMood: latestMoodLabel,
+      // Do not carry mood data from an earlier visit into this conversation.
+      latestMood: null,
       customPairs,
     };
 
@@ -482,6 +491,18 @@ export default function DiyaChat({
 
                         {m.widget === 'breathing' && <InlineBreathingCard />}
                         {m.widget === 'grounding' && <InlineGroundingCard />}
+
+                        {m.showMoodChoices && (
+                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem', marginTop: '0.65rem' }}>
+                            {MOOD_CHOICES.map((choice) => (
+                              <button key={choice.label} type="button" className="tag-chip"
+                                style={{ fontSize: '0.75rem', padding: '0.28rem 0.62rem' }}
+                                onClick={() => sendMessage(`I feel ${choice.label.toLowerCase()}`)}>
+                                {choice.icon} {choice.label}
+                              </button>
+                            ))}
+                          </div>
+                        )}
 
                         {m.action && (
                           <button

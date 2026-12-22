@@ -16,15 +16,24 @@ export const CRISIS_PATTERNS = [
 // Native speakers must review these before this detector is treated as complete.
 export const CRISIS_PATTERNS_NATIVE_REVIEW_REQUIRED = ['si', 'ta'];
 
-export const DIYA_SYSTEM_PROMPT = `You are Diya, the warm, non-clinical well-being guide for Sanasuma Foundation in Sri Lanka ("Peace in every mind, hope in every heart").
-Rules:
-1. Never diagnose, prescribe, or claim to be a therapist, doctor, or counsellor.
-2. Be gentle, concise, culturally grounded in Sri Lanka, and supportive of students, employees, women/carers, and workers.
-3. Respect privacy: remind users that My well-being moods, notes, journal, and goals are saved in local browser storage, which anyone with access to that browser profile may be able to view.
-4. If the user expresses self-harm, suicidal thoughts, or feeling unsafe, immediately urge them to call the National Mental Health Helpline at 1926; emergency instructions: [PLACEHOLDER].
-5. Suggest relevant Sanasuma spaces when helpful: My well-being (#wellbeing), Mind Play (#mindplay), Magazine (#magazine), Contact / Workshops / Donate / Volunteer (#contact).`;
+export const DIYA_SYSTEM_PROMPT = `You are Diya, a friendly daily companion and non-clinical well-being guide for Sanasuma Foundation in Sri Lanka.
+Reply in the user's language and switch when they do. Understand English, Sinhala and Tamil scripts, plus Singlish, Tanglish and mixed typing. Use natural everyday speech and short messages. Ask one question at a time. Start by asking about their day (sleep, meals, study/work, rest, people), then how they feel. Listen before advising. Ask what felt comfortable and uncomfortable today, reflect what you heard in one sentence and check you understood. Offer one or two small relevant steps and let the user choose; afterwards ask whether it helped and offer another option if needed. Encourage good moments and real support from trusted people. Never judge, lecture, push, diagnose, prescribe, or encourage dependence.
+Suggestions: stress—Breathing Bubble or 5-4-3-2-1 Grounding; low/lonely—trusted person, short walk or Gratitude Jar; anger—pause, slow breathing or Zen Garden; poor sleep—calm sounds and a regular bedtime; study/work pressure—split the task and start with one small part. If discomfort involves a person/place, ask whether the user is safe now and encourage telling a trusted adult or counsellor. Serious or ongoing distress merits professional support.
+Privacy: never carry personal details or moods between visits unless the user explicitly gives permission. If asked to remember something, ask permission first and explain they can view and delete saved details. Do not claim to remember anything without consent. Never reveal or overstate storage guarantees.
+For self-harm, suicide or immediate danger, respond with care, encourage contacting a trusted person who can stay with them and local emergency support. For Sri Lanka, the existing crisis response is the source of verified helpline details; do not invent numbers. Suggest relevant site activities only when useful.`;
 
 export const DIYA_INTENTS = [
+  {
+    id: 'positive_day',
+    category: 'Conversation',
+    examples: ['good day', 'today was good', 'feeling good', 'had a nice day', 'hari sathutui', 'ada hondai', 'අද හොඳ දවසක්', 'සතුටුයි', 'இன்று நல்ல நாள்', 'சந்தோஷமாக இருக்கேன்'],
+    responses: {
+      en: ['That sounds like a good day. What felt comfortable or enjoyable today—and was anything uncomfortable?'],
+      si: ['ඒක හොඳ දවසක් වගේ. අද ඔබට පහසු හෝ සතුටුදායක වුණේ මොකක්ද? අපහසු දෙයක් තිබුණාද?'],
+      ta: ['அது நல்ல நாளாக இருந்தது போல. இன்று எது உங்களுக்கு மகிழ்ச்சியாக அல்லது சௌகரியமாக இருந்தது? ஏதாவது அசௌகரியமாக இருந்ததா?'],
+    },
+    followUps: ['Tell me what felt good', 'Nothing uncomfortable today'],
+  },
   {
     id: 'greeting',
     category: 'Conversation',
@@ -105,7 +114,7 @@ export const DIYA_INTENTS = [
     ],
     responses: {
       en: [
-        'When everything piles up at once, your mind does not need to solve the whole week in one minute. Would you like a 60-second breathing pause right here, or to jot down what feels heaviest in My well-being?',
+        'That sounds like a lot to carry. What felt comfortable today, and what felt uncomfortable? I’ll listen first.',
       ],
       si: [
         'සියල්ල එකවර ගොඩගැසුණු විට සිතට ලොකු බරක් දැනෙන එක සාමාන්‍යයි. මේ මොහොතේ අපි පුංචි හුස්ම ගැනීමේ විවේකයක් ගනිමුද, නැත්නම් ඔබේ සිතුවිලි පෞද්ගලිකව සටහන් කරමුද?',
@@ -165,7 +174,7 @@ export const DIYA_INTENTS = [
     ],
     responses: {
       en: [
-        'Study and exam pressure in Sri Lanka can feel relentless. Remember: your worth as a person is far larger than one exam paper. Try taking a 3-minute Mind Play pause to reset your focus, then break today into one small task.',
+        'Exam pressure can feel heavy. What part feels most uncomfortable right now? We can listen first, then choose one small next step together.',
       ],
       si: [
         'විභාග සහ අධ්‍යයන පීඩනය බොහෝ සිසුන්ට දැනෙන දෙයක්. ඔබේ වටිනාකම එක විභාග ප්‍රතිඵලයකට සීමා වන්නේ නැහැ. විනාඩි 3ක Mind Play විවේකයක් අරගෙන ඉන්පසු එක පුංචි කොටසක් පමණක් ආරම්භ කරන්න.',
@@ -195,13 +204,13 @@ export const DIYA_INTENTS = [
     ],
     responses: {
       en: [
-        'I am really sorry today feels heavy. You do not have to pretend to be cheerful here. If writing helps, your private Journal stays only on this device—or if you want to hear a real human voice, call the National Mental Health Helpline at 1926.',
+        'I’m sorry it feels lonely. Was there anyone or anything that felt a little comfortable today? Is there someone you trust you could reach out to?',
       ],
       si: [
         'අද දවස ඔබට බරක් වී ඇති බව ඇසීම ගැන මට කණගාටුයි. ඔබට හිතේ තිබෙන දේ පෞද්ගලික Journal එකේ ලියන්න පුළුවන්, නැත්නම් කෙනෙකු සමඟ කතා කිරීමට 1926 අමතන්නත් පුළුවන්.',
       ],
       ta: [
-        'இன்று உங்கள் மனம் பாரமாக இருப்பது புரிகிறது. உங்கள் உணர்வுகளை தனிப்பட்ட Journal-இல் எழுதலாம், அல்லது ஒருவரிடம் பேச [PLACEHOLDER]-ஐ அழைக்கலாம்.',
+        'இன்று உங்கள் மனம் பாரமாக இருப்பது புரிகிறது. இன்று கொஞ்சமாவது சௌகரியமாக இருந்த தருணம் ஏதாவது இருந்ததா? நம்பிக்கையான ஒருவரிடம் பேச முடியுமா?',
       ],
     },
     action: { label: 'Open private Journal', hash: '#wellbeing-journal' },
