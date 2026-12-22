@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -22,7 +22,57 @@ import { TRANSLATIONS } from '../i18n';
 
 export default function HomePage({ lang, onNavigate, onQuickMood, onOpenEmergency }) {
   const [selectedQuickMood, setSelectedQuickMood] = useState(null);
+  const [storyVisible, setStoryVisible] = useState(false);
+  const [storyPlaying, setStoryPlaying] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const storyRef = useRef(null);
+  const storyVideoRef = useRef(null);
   const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
+
+  useEffect(() => {
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setReducedMotion(preference.matches);
+    const updatePreference = () => setReducedMotion(preference.matches);
+    preference.addEventListener?.('change', updatePreference);
+    return () => preference.removeEventListener?.('change', updatePreference);
+  }, []);
+
+  useEffect(() => {
+    const element = storyRef.current;
+    if (!element || typeof IntersectionObserver === 'undefined') {
+      setStoryVisible(true);
+      return undefined;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      setStoryVisible(entry.isIntersecting);
+      if (!entry.isIntersecting) storyVideoRef.current?.pause();
+    }, { threshold: 0.2 });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  const playStory = () => {
+    const video = storyVideoRef.current;
+    if (!video) return;
+    video.currentTime = 0;
+    video.muted = false;
+    video.controls = true;
+    setStoryPlaying(true);
+    video.play().catch(() => setStoryPlaying(false));
+  };
+
+  const returnToPreview = () => {
+    const video = storyVideoRef.current;
+    if (!video) return;
+    video.pause();
+    video.currentTime = 0;
+    video.muted = true;
+    video.controls = false;
+    setStoryPlaying(false);
+    if (storyVisible && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      video.play().catch(() => {});
+    }
+  };
 
   const handleSelectQuick = (mood) => {
     setSelectedQuickMood(mood);
@@ -32,7 +82,19 @@ export default function HomePage({ lang, onNavigate, onQuickMood, onOpenEmergenc
   return (
     <div id="home">
       {/* Hero */}
-      <section className="hero">
+      <section className="hero hero-with-video">
+        <video
+          className="hero-background-video"
+          src="/videos/hero.mp4"
+          muted
+          autoPlay={!reducedMotion}
+          loop
+          playsInline
+          preload="metadata"
+          aria-hidden="true"
+          tabIndex={-1}
+        />
+        <div className="hero-video-shade" aria-hidden="true" />
         <svg
           className="hero-decor"
           width="420"
@@ -186,6 +248,44 @@ export default function HomePage({ lang, onNavigate, onQuickMood, onOpenEmergenc
                   Open full space →
                 </button>
               </div>
+            )}
+          </div>
+        </div>
+
+        <div className="container story-video-wrap">
+          <div
+            className={`story-video${storyVisible ? ' is-visible' : ''}${storyPlaying ? ' is-playing' : ''}`}
+            ref={storyRef}
+          >
+            <video
+              ref={storyVideoRef}
+              className="story-video-media"
+              src="/videos/hero.mp4"
+              poster="/images/hero-poster.jpg"
+              muted
+              autoPlay={!reducedMotion}
+              loop={!storyPlaying}
+              playsInline
+              preload="none"
+              aria-label="Sanasuma Foundation story video"
+              onEnded={returnToPreview}
+              onCanPlay={(event) => {
+                if (storyVisible && !storyPlaying && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                  event.currentTarget.play().catch(() => {});
+                }
+              }}
+            >
+              <track kind="captions" src="/videos/hero.vtt" srcLang="en" label="English" />
+            </video>
+            {!storyPlaying && (
+              <button className="story-video-overlay" type="button" onClick={playStory} aria-label="Play Watch our story with sound">
+                <span className="story-video-shade" aria-hidden="true" />
+                <span className="story-video-content">
+                  <span className="story-play-button" aria-hidden="true"><Video size={25} /></span>
+                  <span className="story-video-title">Watch our story</span>
+                  <span className="story-video-tagline">Peace in Every Mind, Hope in Every Heart</span>
+                </span>
+              </button>
             )}
           </div>
         </div>
