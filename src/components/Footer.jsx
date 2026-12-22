@@ -64,7 +64,7 @@ export default function Footer({ onNavigate, onOpenEmergency }) {
                   fontWeight: 600,
                 }}
               >
-                Emergency support · 1926
+                National Mental Health Helpline · 1926
               </button>
             </nav>
           </div>
@@ -72,15 +72,14 @@ export default function Footer({ onNavigate, onOpenEmergency }) {
           <div>
             <h4>Follow us</h4>
             <div style={{ display: 'grid', gap: '0.6rem', fontSize: '0.92rem' }}>
-              <a
-                href="mailto:sanasumaofficial@gmail.com"
+              <span
                 className="footer-link"
                 style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}
               >
-                <Mail size={15} /> sanasumaofficial@gmail.com
-              </a>
+                <Mail size={15} /> [PLACEHOLDER]
+              </span>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', color: '#cde0dc' }}>
-                <Phone size={15} /> +94 XX XXX XXXX
+                <Phone size={15} /> [PLACEHOLDER]
               </span>
             </div>
           </div>
@@ -100,7 +99,7 @@ export default function Footer({ onNavigate, onOpenEmergency }) {
           }}
         >
           <span>© 2026 Sanasuma Foundation. All rights reserved.</span>
-          <span>Free to browse · Private by default</span>
+          <span>Preview site · Well-being entries stored in this browser</span>
         </div>
       </div>
     </footer>

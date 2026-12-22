@@ -176,15 +176,15 @@ export const diyaModel = new DiyaTrainedModel();
 
 export function getCrisisReply(lang = 'en') {
   const texts = {
-    en: 'I am really glad you reached out. You do not have to carry this alone. Please connect with a real person right now: call or SMS 1926 (National Mental Health Helpline), or call 119 / visit the nearest hospital if you are in immediate danger.',
-    si: 'ඔබ මේ ගැන කතා කිරීම ගැන මම සතුටු වෙනවා. ඔබ තනි වී නැහැ. කරුණාකර දැන්ම 1926 (ජාතික මානසික සෞඛ්‍ය උපකාරක සේවාව) අමතන්න හෝ SMS කරන්න. හදිසි අනතුරක් නම් 119 අමතන්න.',
-    ta: 'நீங்கள் இதைப்பற்றிப் பேசியதற்கு நன்றி. நீங்கள் தனியாக இல்லை. தயவுசெய்து உடனே 1926 (தேசிய மனநல உதவி எண்) அழைக்கவும் அல்லது SMS அனுப்பவும். அவசர நிலை எனில் 119-ஐ அழைக்கவும்.',
+    en: 'I am really glad you reached out. You do not have to carry this alone. Please connect with a trusted person nearby now. Call 1926, the National Mental Health Helpline. Emergency service instructions: [PLACEHOLDER]. If possible, go to a nearby emergency department or ask someone to accompany you.',
+    si: 'ඔබ මේ ගැන කතා කිරීම ගැන මම සතුටු වෙනවා. ඔබ තනි වී නැහැ. කරුණාකර දැන්ම ඔබ විශ්වාස කරන අයෙකු සමඟ සම්බන්ධ වන්න. 1926 ජාතික මානසික සෞඛ්‍ය උපකාරක සේවාව අමතන්න. හදිසි සේවා උපදෙස්: [PLACEHOLDER].',
+    ta: 'நீங்கள் இதைப்பற்றிப் பேசியதற்கு நன்றி. நீங்கள் தனியாக இல்லை. தயவுசெய்து இப்போது நீங்கள் நம்பும் ஒருவரைத் தொடர்புகொள்ளுங்கள். தேசிய மனநல உதவி எண்ணான 1926-ஐ அழைக்கவும். அவசர சேவை வழிமுறைகள்: [PLACEHOLDER].',
   };
   return {
     text: texts[lang] || texts.en,
     intentId: 'crisis_escalation',
     confidence: 1,
-    action: { label: 'Open 1926 Support', type: 'emergency' },
+    action: { label: 'Open support options', type: 'emergency' },
     followUps: ['Open Breathing bubble'],
   };
 }
@@ -237,9 +237,9 @@ export function generateLocalDiyaReply(input, context = {}) {
   }
 
   const fallbackByLang = {
-    en: 'Thank you for sharing that with me. While I am still learning, I can guide you to a calming breathing pause, your private well-being check-in, Magazine resources, or ways to reach 1926 and our foundation team. What feels most helpful right now?',
-    si: 'ඔබ එය මා සමඟ බෙදාගැනීම ගැන ස්තූතියි. ඔබට හුස්ම ගැනීමේ විවේකයක්, පෞද්ගලික සුවතා සටහනක්, Magazine ලිපි හෝ 1926 සහය වෙත යාමට මට උදව් කළ හැකියි.',
-    ta: 'இதை என்னுடன் பகிர்ந்ததற்கு நன்றி. அமைதியான மூச்சுப் பயிற்சி, உங்கள் தனிப்பட்ட மனநலப் பதிவு, Magazine கட்டுரைகள் அல்லது 1926 உதவிக்குச் செல்ல நான் உதவ முடியும்.',
+    en: 'Thank you for sharing that with me. While I am still learning, I can guide you to a calming breathing pause, your private well-being check-in, Magazine resources, or ways to call the National Mental Health Helpline at 1926. What feels most helpful right now?',
+    si: 'ඔබ එය මා සමඟ බෙදාගැනීම ගැන ස්තූතියි. ඔබට හුස්ම ගැනීමේ විවේකයක්, පෞද්ගලික සුවතා සටහනක්, Magazine ලිපි හෝ 1926 අමතන්න මට උදව් කළ හැකියි.',
+    ta: 'இதை என்னுடன் பகிர்ந்ததற்கு நன்றி. அமைதியான மூச்சுப் பயிற்சி, உங்கள் தனிப்பட்ட மனநலப் பதிவு, Magazine கட்டுரைகள் அல்லது 1926-ஐ அழைக்க நான் உதவ முடியும்.',
   };
 
   return {

@@ -140,7 +140,7 @@ export const MOODS = [
       },
       {
         title: 'Connect with someone real',
-        desc: 'If it feels heavy, you can call or SMS 1926 anytime—no account needed.',
+        desc: 'If it feels heavy, you can call the National Mental Health Helpline at 1926.',
         actionLabel: 'Support options',
         target: 'EMERGENCY',
       },
@@ -161,7 +161,7 @@ export const MOODS = [
       },
       {
         title: 'Reach out for support',
-        desc: 'Free, confidential support is available via 1926 whenever you need a voice.',
+        desc: 'Call the National Mental Health Helpline at 1926.',
         actionLabel: 'Need help now?',
         target: 'EMERGENCY',
       },
@@ -311,45 +311,10 @@ export const POPULAR_VIDEOS = [
   },
 ];
 
-export const PARTNERS = [
-  { id: 'p1', name: 'Community Youth Circle', kind: 'Youth & Campus Partner' },
-  { id: 'p2', name: 'Lanka Learning Collective', kind: 'Student Well-being' },
-  { id: 'p3', name: 'Harbour Workplace Initiative', kind: 'Employee Care' },
-  { id: 'p4', name: 'Sarvodaya Neighbourhood Guild', kind: 'Community Outreach' },
-  { id: 'p5', name: 'Women’s Care Network', kind: 'Caregiver Support' },
-  { id: 'p6', name: 'Open Mind Library', kind: 'Multilingual Resources' },
-];
+export const PARTNERS = [];
 
-export const GALLERY_ITEMS = [
-  {
-    id: 'gal-1',
-    title: 'University Listening Circle',
-    location: 'Colombo · Awareness Workshop',
-    caption: 'Students exploring everyday stress tools and peer support.',
-    tone: '#dcece8',
-  },
-  {
-    id: 'gal-2',
-    title: 'Workplace Calm Break Session',
-    location: 'Kandy · Employee Well-being',
-    caption: 'Practical breathing habits and burnout prevention for teams.',
-    tone: '#f5e6dc',
-  },
-  {
-    id: 'gal-3',
-    title: 'Community Mothers & Carers Meet',
-    location: 'Galle · Neighbourhood Outreach',
-    caption: 'Safe, quiet space for women who care for everyone else.',
-    tone: '#e7e6f2',
-  },
-  {
-    id: 'gal-4',
-    title: 'Sanasuma Volunteer Orientation',
-    location: 'Colombo · Volunteer Circle',
-    caption: 'Training empathetic listeners and multilingual creators.',
-    tone: '#e5efe4',
-  },
-];
+export const GALLERY_ITEMS = [];
+
 
 export const KIND_THOUGHTS = [
   'You do not have to carry everything at once. One small step is enough for today.',
@@ -366,36 +331,3 @@ export const GROUNDING_STEPS = [
   { count: 2, sense: 'Smell', prompt: 'Notice 2 subtle scents in the air around you.' },
   { count: 1, sense: 'Taste / Breath', prompt: 'Take 1 slow breath and notice how it feels.' },
 ];
-
-export const TRANSLATIONS = {
-  en: {
-    brand: 'SanasumaFoundation',
-    tagline: 'Building a mentally healthier society',
-    heroTitle: 'Peace in every mind, hope in every heart.',
-    heroSub:
-      'Sanasuma Foundation is a non-profit helping students, employees, women and workers understand their well-being, build small habits and find the right support.',
-    ctaWellbeing: 'Explore my well-being',
-    ctaMindplay: 'Mind Play',
-    needHelp: 'Need help now?',
-  },
-  si: {
-    brand: 'SanasumaFoundation',
-    tagline: 'මානසිකව සුවපත් සමාජයක් ගොඩනැගීම',
-    heroTitle: 'සෑම සිතකම සැනසුම, සෑම හදකම බලාපොරොත්තුව.',
-    heroSub:
-      'සැනසුම පදනම යනු සිසුන්ට, සේවකයින්ට, කාන්තාවන්ට සහ වැඩ කරන ජනතාවට තම මානසික සුවතාවය හඳුනාගැනීමට සහ නිවැරදි සහය ලබාගැනීමට උපකාර කරන ලාභ නොලබන ආයතනයකි.',
-    ctaWellbeing: 'මගේ සුවතාවය බලන්න',
-    ctaMindplay: 'Mind Play',
-    needHelp: 'දැන් උදව් අවශ්‍යද?',
-  },
-  ta: {
-    brand: 'SanasumaFoundation',
-    tagline: 'மனநலமிக்க ஆரோக்கியமான சமூகத்தை உருவாக்குதல்',
-    heroTitle: 'ஒவ்வொரு மனதிலும் அமைதி, ஒவ்வொரு இதயத்திலும் நம்பிக்கை.',
-    heroSub:
-      'மாணவர்கள், பணியாளர்கள், பெண்கள் மற்றும் தொழிலாளர்கள் தங்கள் மனநலத்தைப் புரிந்துகொண்டு சரியான ஆதரவைப் பெற உதவும் இலாப நோக்கற்ற அமைப்பு சனசும அறக்கட்டளை.',
-    ctaWellbeing: 'என் மனநலனைப் பார்க்க',
-    ctaMindplay: 'Mind Play',
-    needHelp: 'உடனடி உதவி தேவையா?',
-  },
-};

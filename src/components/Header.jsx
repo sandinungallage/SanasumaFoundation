@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ChevronDown, Menu, PhoneCall, User, X } from 'lucide-react';
-import { TRANSLATIONS } from '../data/siteData';
+import { TRANSLATIONS } from '../i18n';
 
 export default function Header({
   activeRoute,

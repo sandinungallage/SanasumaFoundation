@@ -1,4 +1,23 @@
 :root {
+  /* Shared design tokens used across all six routes. */
+  --color-canvas: #faf8f4;
+  --color-surface: #ffffff;
+  --color-text: #1a2725;
+  --color-text-muted: #50615d;
+  --color-brand: #1c5b57;
+  --color-brand-hover: #144643;
+  --color-accent: #c56a49;
+  --color-danger: #a84239;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --content-gutter: clamp(1rem, 4vw, 1.75rem);
+  --focus-ring: 3px solid #144643;
+  --motion-fast: 150ms;
+  --motion-standard: 220ms;
   --bg: #faf8f4;
   --bg-warm: #f2ece1;
   --surface: #ffffff;
@@ -97,8 +116,29 @@ textarea {
 }
 
 :focus-visible {
-  outline: 2.5px solid var(--primary);
-  outline-offset: 2px;
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* Keep keyboard focus visible and ensure native controls remain reachable. */
+button:disabled,
+[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
+img {
+  max-width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 .container {
@@ -297,6 +337,21 @@ textarea {
   }
   .section {
     padding: 3.2rem 0;
+  }
+}
+
+@media (max-width: 420px) {
+  .container {
+    padding-inline: 1rem;
+  }
+
+  .hero-actions .btn,
+  .support-strip .btn {
+    white-space: normal;
+  }
+
+  .card {
+    padding: 1.15rem;
   }
 }
 

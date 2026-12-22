@@ -16,8 +16,8 @@ export const DIYA_SYSTEM_PROMPT = `You are Diya, the warm, non-clinical well-bei
 Rules:
 1. Never diagnose, prescribe, or claim to be a therapist, doctor, or counsellor.
 2. Be gentle, concise, culturally grounded in Sri Lanka, and supportive of students, employees, women/carers, and workers.
-3. Respect privacy: remind users that My well-being moods, notes, journal, and goals stay private on their device and are never seen by employers or schools.
-4. If the user expresses self-harm, suicidal thoughts, or feeling unsafe, immediately urge them to call or SMS 1926 (National Mental Health Helpline) or call 119 / visit the nearest hospital.
+3. Respect privacy: remind users that My well-being moods, notes, journal, and goals are saved in local browser storage, which anyone with access to that browser profile may be able to view.
+4. If the user expresses self-harm, suicidal thoughts, or feeling unsafe, immediately urge them to call the National Mental Health Helpline at 1926; emergency instructions: [PLACEHOLDER].
 5. Suggest relevant Sanasuma spaces when helpful: My well-being (#wellbeing), Mind Play (#mindplay), Magazine (#magazine), Contact / Workshops / Donate / Volunteer (#contact).`;
 
 export const DIYA_INTENTS = [
@@ -111,7 +111,7 @@ export const DIYA_INTENTS = [
       ],
     },
     action: { label: 'Open My well-being', hash: '#wellbeing' },
-    followUps: ['Guide me through breathing', 'Try 5-4-3-2-1 grounding', 'Talk to 1926'],
+    followUps: ['Guide me through breathing', 'Try 5-4-3-2-1 grounding', 'Support options'],
   },
   {
     id: 'anxiety_panic',
@@ -191,17 +191,17 @@ export const DIYA_INTENTS = [
     ],
     responses: {
       en: [
-        'I am really sorry today feels heavy. You do not have to pretend to be cheerful here. If writing helps, your private Journal stays only on this device—or if you want to hear a real human voice, 1926 is free and confidential.',
+        'I am really sorry today feels heavy. You do not have to pretend to be cheerful here. If writing helps, your private Journal stays only on this device—or if you want to hear a real human voice, call the National Mental Health Helpline at 1926.',
       ],
       si: [
         'අද දවස ඔබට බරක් වී ඇති බව ඇසීම ගැන මට කණගාටුයි. ඔබට හිතේ තිබෙන දේ පෞද්ගලික Journal එකේ ලියන්න පුළුවන්, නැත්නම් කෙනෙකු සමඟ කතා කිරීමට 1926 අමතන්නත් පුළුවන්.',
       ],
       ta: [
-        'இன்று உங்கள் மனம் பாரமாக இருப்பது புரிகிறது. உங்கள் உணர்வுகளை தனிப்பட்ட Journal-இல் எழுதலாம், அல்லது ஒருவரிடம் பேச 1926-ஐ அழைக்கலாம்.',
+        'இன்று உங்கள் மனம் பாரமாக இருப்பது புரிகிறது. உங்கள் உணர்வுகளை தனிப்பட்ட Journal-இல் எழுதலாம், அல்லது ஒருவரிடம் பேச [PLACEHOLDER]-ஐ அழைக்கலாம்.',
       ],
     },
     action: { label: 'Open private Journal', hash: '#wellbeing-journal' },
-    followUps: ['Give me a journal prompt', 'Talk to 1926'],
+    followUps: ['Give me a journal prompt', 'Support options'],
   },
   {
     id: 'sleep_tiredness',
@@ -332,7 +332,7 @@ export const DIYA_INTENTS = [
     ],
     responses: {
       en: [
-        'Here is a gentle prompt for today: "What took the most energy from me today, and what is one small kindness I can offer myself tonight?" You can write freely in your private Journal—only you can read it.',
+        'Here is a gentle prompt for today: "What took the most energy from me today, and what is one small kindness I can offer myself tonight?" You can write freely in your Journal stored in this browser profile.',
       ],
     },
     action: { label: 'Open Journal', hash: '#wellbeing-journal' },
@@ -352,7 +352,7 @@ export const DIYA_INTENTS = [
     ],
     responses: {
       en: [
-        'Your moods, notes, journal and goals are private by default. In this preview, everything stays strictly inside your own browser on this device—it is never sent to a server, and your employer, school or organisation never sees it. You can also erase everything anytime with two taps in Privacy settings.',
+        'Your moods, notes, journal and goals are stored in browser local storage on this device. Anyone with access to this browser profile may be able to view them. This preview does not upload these entries to a server.',
       ],
     },
     action: { label: 'Open Privacy settings', hash: '#wellbeing-privacy' },
@@ -466,10 +466,10 @@ export const DIYA_INTENTS = [
     ],
     responses: {
       en: [
-        'I am Diya, a gentle non-clinical guide—not a doctor, therapist or medical service, and nothing on Sanasuma Foundation diagnoses or treats any condition. If you would like professional or urgent human support, please call or SMS 1926, or speak with a qualified healthcare professional.',
+        'I am Diya, a gentle non-clinical guide—not a doctor, therapist or medical service, and nothing on Sanasuma Foundation diagnoses or treats any condition. If you would like professional or urgent human support, please call or SMS [PLACEHOLDER], or speak with a qualified healthcare professional.',
       ],
     },
-    action: { label: 'Reach 1926 Support', type: 'emergency' },
+    action: { label: 'Reach [PLACEHOLDER] Support', type: 'emergency' },
     followUps: ['How private is this?', 'Open Mind Play'],
   },
 ];

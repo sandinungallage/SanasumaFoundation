@@ -75,13 +75,13 @@ export default function AboutPage() {
                 >
                   SN
                 </div>
-                <strong style={{ color: 'var(--ink)' }}>Sandinu Nethmika Gallage</strong>
+                <strong style={{ color: 'var(--ink)' }}>[PLACEHOLDER]</strong>
                 <span style={{ fontSize: '0.85rem', color: 'var(--ink-muted)' }}>
-                  Founder of Sanasuma Foundation
+                  Founder details: [PLACEHOLDER]
                 </span>
               </div>
               <p style={{ fontSize: '0.9rem', marginBottom: 0, fontStyle: 'italic' }}>
-                Sandinu Nethmika Gallage, founder of Sanasuma Foundation, at an event
+                [PLACEHOLDER]
               </p>
             </div>
           </div>
@@ -115,8 +115,7 @@ export default function AboutPage() {
               </div>
               <h3>Accessible education, tools and human connection.</h3>
               <p style={{ marginBottom: 0 }}>
-                Provide free, privacy-first well-being spaces, multilingual resources in Sinhala,
-                Tamil and English, and community programmes that connect people to real support.
+                Provide well-being resources in Sinhala, Tamil and English: programme and service details [PLACEHOLDER].
               </p>
             </div>
           </div>
@@ -126,8 +125,7 @@ export default function AboutPage() {
               <ShieldCheck size={20} color="var(--primary)" style={{ marginBottom: '0.5rem' }} />
               <h3>Privacy first</h3>
               <p style={{ marginBottom: 0 }}>
-                Personal reflections belong solely to the individual—never shared with employers or
-                schools.
+                Well-being entries are stored locally in the current browser profile.
               </p>
             </div>
             <div className="card">
@@ -141,8 +139,7 @@ export default function AboutPage() {
               <Award size={20} color="var(--primary)" style={{ marginBottom: '0.5rem' }} />
               <h3>Transparent &amp; accountable</h3>
               <p style={{ marginBottom: 0 }}>
-                Committed to open annual financial reporting and clear boundaries between self-care
-                and clinical care.
+                Reporting practices and service boundaries: [PLACEHOLDER].
               </p>
             </div>
           </div>
@@ -153,10 +150,10 @@ export default function AboutPage() {
       <section className="section section-soft" id="about-orgs">
         <div className="container">
           <div className="section-header">
-            <span className="eyebrow">Our partners</span>
+            <span className="eyebrow">Partner organisations: [PLACEHOLDER]</span>
             <h2>Organisations we&apos;ve worked with</h2>
             <p style={{ fontSize: '0.9rem', color: 'var(--ink-light)' }}>
-              Sample icons. Replace with your partners&apos; logos.
+              Verified partner information: [PLACEHOLDER].
             </p>
           </div>
 
@@ -201,7 +198,7 @@ export default function AboutPage() {
             <span className="eyebrow">Moments</span>
             <h2>Gallery</h2>
             <p style={{ fontSize: '0.9rem', color: 'var(--ink-light)' }}>
-              Placeholders. Add your event photos here.
+              Verified event photos and captions: [PLACEHOLDER].
             </p>
           </div>
 
@@ -240,7 +237,7 @@ export default function AboutPage() {
 
       {selectedPhoto && (
         <div className="modal-backdrop" onClick={() => setSelectedPhoto(null)}>
-          <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
+          <div role="dialog" aria-modal="true" className="modal-panel" onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
               <span className="badge badge-primary">{selectedPhoto.location}</span>
               <button

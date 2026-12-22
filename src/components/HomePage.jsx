@@ -17,7 +17,8 @@ import {
   Video,
   Wind,
 } from 'lucide-react';
-import { MOODS, TRANSLATIONS } from '../data/siteData';
+import { MOODS } from '../data/siteData';
+import { TRANSLATIONS } from '../i18n';
 
 export default function HomePage({ lang, onNavigate, onQuickMood, onOpenEmergency }) {
   const [selectedQuickMood, setSelectedQuickMood] = useState(null);
@@ -75,22 +76,21 @@ export default function HomePage({ lang, onNavigate, onQuickMood, onOpenEmergenc
             </div>
 
             <div className="trust-row">
-              <span>✓ Free to browse</span>
-              <span>✓ No account needed to start</span>
-              <span>✓ Private by default</span>
+              <span>✓ Browse without signing in</span>
+              <span>✓ Entries stay in this browser</span>
+              <span>✓ Preview experience</span>
             </div>
 
             <div className="support-strip">
               <p>
-                <strong>Need immediate support?</strong> You do not have to face it alone. Call,
-                SMS or WhatsApp 1926, free to view without an account.
+                <strong>Need immediate support?</strong> Call the National Mental Health Helpline at 1926.
               </p>
               <button
                 type="button"
                 className="btn btn-sm btn-urgent"
                 onClick={onOpenEmergency}
               >
-                <PhoneCall size={14} /> Reach 1926
+                <PhoneCall size={14} /> Support details
               </button>
             </div>
           </div>
@@ -111,7 +111,7 @@ export default function HomePage({ lang, onNavigate, onQuickMood, onOpenEmergenc
                   How are you feeling today?
                 </h2>
                 <p style={{ fontSize: '0.88rem', marginBottom: '1rem' }}>
-                  Takes about a minute. Only you can see it.
+                  Saved in local browser storage on this device.
                 </p>
               </div>
               <span className="badge badge-primary">
@@ -439,7 +439,7 @@ export default function HomePage({ lang, onNavigate, onQuickMood, onOpenEmergenc
                   marginBottom: '0.35rem',
                 }}
               >
-                1,200+
+                [PLACEHOLDER]
               </div>
               <p style={{ fontWeight: 600, color: 'var(--ink)', marginBottom: 0 }}>
                 People benefited
@@ -455,7 +455,7 @@ export default function HomePage({ lang, onNavigate, onQuickMood, onOpenEmergenc
                   marginBottom: '0.35rem',
                 }}
               >
-                24
+                [PLACEHOLDER]
               </div>
               <p style={{ fontWeight: 600, color: 'var(--ink)', marginBottom: 0 }}>Workshops done</p>
             </div>
@@ -469,7 +469,7 @@ export default function HomePage({ lang, onNavigate, onQuickMood, onOpenEmergenc
                   marginBottom: '0.35rem',
                 }}
               >
-                9
+                [PLACEHOLDER]
               </div>
               <p style={{ fontWeight: 600, color: 'var(--ink)', marginBottom: 0 }}>
                 Projects and collabs
@@ -485,7 +485,7 @@ export default function HomePage({ lang, onNavigate, onQuickMood, onOpenEmergenc
               marginBottom: 0,
             }}
           >
-            Sample numbers for the design. Replace with your real figures.
+            Verified impact figures: [PLACEHOLDER].
           </p>
         </div>
       </section>
