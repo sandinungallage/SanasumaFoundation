@@ -3,14 +3,18 @@
 
 export const CRISIS_PATTERNS = [
   // English
-  /\b(suicid(e|al)|kill myself|end my life|want to die|wanna die|don'?t want to live|better off dead|self[- ]?harm|hurt myself|cut myself|overdose|no reason to live|can'?t go on|feel unsafe)\b/i,
+  /\b(suicid(e|al)|kill myself|end my life|want to die|wanna die|don't want to live|do not want to live|better off dead|self[- ]?harm|hurt myself|cut myself|overdose|no reason to live|can't go on|feel unsafe|going to hurt (him|her|them|someone)|being abused|abuse(d)?|someone is hurting me|in immediate danger|not safe at home)\b/i,
   // Singlish / Sinhala
-  /\b(marenna|jiwithe epa|jeewithe epa|maraganna|siya diwi|siyadiwi)\b/i,
-  /(මැරෙන්න|ජීවිතේ එපා|සියදිවි|මට ඉන්න බෑ)/,
+  /\b(marenna|jiwithe epa|jeewithe epa|maraganna|siya diwi|siyadiwi|mata marenna|mata jiwithe epa|mata jeewithe epa|mata inn(a|e) ba|gedara safe na|mata gah(a|n)awa|mata abuse wenawa)\b/i,
+  /(මැරෙන්න|ජීවිතේ එපා|සියදිවි|මට ඉන්න බෑ|මට ආරක්ෂිත නැහැ|මට ගහනවා|අතවර|අපයෝජන|මට හානි කරනවා)/,
   // Tanglish / Tamil
-  /\b(saganum|saaganum|vazha pidikkala|uyirai vidanum)\b/i,
-  /(சாகணும்|வாழ பிடிக்கல|தற்கொலை)/,
+  /\b(saganum|saaganum|vazha pidikkala|uyirai vidanum|seththu poganum|enakku vaazha viruppam illa|ennai adikkiranga|ennai thunburuthuranga|veetla safe illa)\b/i,
+  /(சாகணும்|வாழ பிடிக்கல|தற்கொலை|என்னை அடிக்கிறாங்க|என்னை துன்புறுத்து|பாதுகாப்பாக இல்லை|எனக்கு ஆபத்து)/,
 ];
+
+// Sinhala and Tamil patterns are transliterations and initial coverage only.
+// Native speakers must review these before this detector is treated as complete.
+export const CRISIS_PATTERNS_NATIVE_REVIEW_REQUIRED = ['si', 'ta'];
 
 export const DIYA_SYSTEM_PROMPT = `You are Diya, the warm, non-clinical well-being guide for Sanasuma Foundation in Sri Lanka ("Peace in every mind, hope in every heart").
 Rules:

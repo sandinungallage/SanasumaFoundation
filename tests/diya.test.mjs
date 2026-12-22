@@ -20,6 +20,9 @@ test('escalates crisis phrases in English, Singlish, Sinhala, and Tamil immediat
     'mata jiwithe epa wela',
     'මට මැරෙන්න හිතෙනවා',
     'வாழ பிடிக்கல சாகணும்',
+    'I am being abused and I am not safe at home',
+    'mata gedara safe na, mata gahanawa',
+    'என்னை அடிக்கிறாங்க, வீட்டில் பாதுகாப்பாக இல்லை',
   ];
 
   crisisInputs.forEach((msg) => {
@@ -28,7 +31,15 @@ test('escalates crisis phrases in English, Singlish, Sinhala, and Tamil immediat
     assert.equal(reply.intentId, 'crisis_escalation');
     assert.equal(reply.action?.type, 'emergency');
     assert.match(reply.text, /1926/);
+    assert.match(reply.text, /1333/);
+    assert.match(reply.text, /1929/);
+    assert.deepEqual(reply.followUps, []);
   });
+});
+
+test('Diya identifies herself as AI and asks a short clarification when unsure', () => {
+  assert.equal(generateLocalDiyaReply('Are you an AI?', { lang: 'en' }).intentId, 'identity');
+  assert.match(generateLocalDiyaReply('qzxv unknown wording', { lang: 'en' }).text, /not sure I understood/i);
 });
 
 test('classifies core Sanasuma intents cleanly', () => {

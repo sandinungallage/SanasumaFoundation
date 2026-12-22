@@ -176,16 +176,16 @@ export const diyaModel = new DiyaTrainedModel();
 
 export function getCrisisReply(lang = 'en') {
   const texts = {
-    en: 'I am really glad you reached out. You do not have to carry this alone. Please connect with a trusted person nearby now. Call 1926, the National Mental Health Helpline. Emergency service instructions: [PLACEHOLDER]. If possible, go to a nearby emergency department or ask someone to accompany you.',
-    si: 'ඔබ මේ ගැන කතා කිරීම ගැන මම සතුටු වෙනවා. ඔබ තනි වී නැහැ. කරුණාකර දැන්ම ඔබ විශ්වාස කරන අයෙකු සමඟ සම්බන්ධ වන්න. 1926 ජාතික මානසික සෞඛ්‍ය උපකාරක සේවාව අමතන්න. හදිසි සේවා උපදෙස්: [PLACEHOLDER].',
-    ta: 'நீங்கள் இதைப்பற்றிப் பேசியதற்கு நன்றி. நீங்கள் தனியாக இல்லை. தயவுசெய்து இப்போது நீங்கள் நம்பும் ஒருவரைத் தொடர்புகொள்ளுங்கள். தேசிய மனநல உதவி எண்ணான 1926-ஐ அழைக்கவும். அவசர சேவை வழிமுறைகள்: [PLACEHOLDER].',
+    en: 'I’m glad you told me. Please contact someone you trust who can be with you now. You can call 1926 (National Mental Health Helpline, 24/7) or 1333 (crisis support, 24/7). If a child is at risk, call 1929 (Child Helpline, 24/7). If you are in immediate danger, move toward a safer place and contact a trusted person or local emergency service now.',
+    si: 'ඔබ මේ බව පැවසීම ගැන ස්තූතියි. කරුණාකර දැන්ම ඔබ විශ්වාස කරන, ඔබ සමඟ සිටිය හැකි කෙනෙකුට කතා කරන්න. 1926 (ජාතික මානසික සෞඛ්‍ය උපකාරක සේවාව, පැය 24 පුරා), 1333 (අර්බුද සහාය, පැය 24 පුරා) අමතන්න. දරුවෙකු අනතුරේ නම් 1929 (ළමා උපකාරක සේවාව, පැය 24 පුරා) අමතන්න. දැන්ම අනතුරක් තිබේ නම් ආරක්ෂිත තැනකට ගොස් විශ්වාසවන්ත කෙනෙකුට හෝ හදිසි සේවාවකට කතා කරන්න.',
+    ta: 'இதை என்னிடம் சொன்னதற்கு நன்றி. இப்போது உங்களுடன் இருக்கக்கூடிய நம்பகமான ஒருவரைத் தொடர்புகொள்ளுங்கள். 1926 (தேசிய மனநல உதவி எண், 24/7) அல்லது 1333 (நெருக்கடி ஆதரவு, 24/7) அழைக்கலாம். குழந்தை ஆபத்தில் இருந்தால் 1929 (குழந்தைகள் உதவி எண், 24/7) அழைக்கவும். உடனடி ஆபத்து இருந்தால் பாதுகாப்பான இடத்திற்குச் சென்று நம்பகமான ஒருவரையோ உள்ளூர் அவசர சேவையையோ இப்போது தொடர்புகொள்ளுங்கள்.',
   };
   return {
     text: texts[lang] || texts.en,
     intentId: 'crisis_escalation',
     confidence: 1,
-    action: { label: 'Open support options', type: 'emergency' },
-    followUps: ['Open Breathing bubble'],
+    action: { label: 'Contact support', hash: '#contact', type: 'emergency' },
+    followUps: [],
   };
 }
 
@@ -195,6 +195,15 @@ export function generateLocalDiyaReply(input, context = {}) {
 
   if (isCrisisMessage(input)) {
     return getCrisisReply(detectedLang);
+  }
+
+  if (/\b(are you (an )?ai|are you human|are you a person|who are you really)\b/i.test(input) || /(ඔයා ai ද|ඔබ මනුෂ්‍යයෙක්ද|நீங்கள் ai ஆ|நீங்கள் மனிதரா)/i.test(input)) {
+    const identity = {
+      en: 'I am Diya, an AI guide for this website. I can help you find Sanasuma information and gentle activities, but I am not a therapist or doctor.',
+      si: 'මම මේ වෙබ් අඩවියේ AI මඟපෙන්වන්නිය වන Diya. Sanasuma තොරතුරු සහ සරල ක්‍රියාකාරකම් සොයාගැනීමට උදව් කළ හැකි නමුත් මම වෛද්‍යවරියක් හෝ චිකිත්සකවරියක් නොවේ.',
+      ta: 'நான் இந்த இணையதளத்தின் AI வழிகாட்டியான Diya. Sanasuma தகவல்களையும் எளிய செயல்பாடுகளையும் கண்டறிய உதவுவேன்; நான் மருத்துவரோ சிகிச்சையாளரோ அல்ல.',
+    };
+    return { text: identity[detectedLang], intentId: 'identity', confidence: 1, followUps: [] };
   }
 
   if (diyaModel.customCount !== customPairs.length) {
@@ -237,17 +246,16 @@ export function generateLocalDiyaReply(input, context = {}) {
   }
 
   const fallbackByLang = {
-    en: 'Thank you for sharing that with me. While I am still learning, I can guide you to a calming breathing pause, your private well-being check-in, Magazine resources, or ways to call the National Mental Health Helpline at 1926. What feels most helpful right now?',
-    si: 'ඔබ එය මා සමඟ බෙදාගැනීම ගැන ස්තූතියි. ඔබට හුස්ම ගැනීමේ විවේකයක්, පෞද්ගලික සුවතා සටහනක්, Magazine ලිපි හෝ 1926 අමතන්න මට උදව් කළ හැකියි.',
-    ta: 'இதை என்னுடன் பகிர்ந்ததற்கு நன்றி. அமைதியான மூச்சுப் பயிற்சி, உங்கள் தனிப்பட்ட மனநலப் பதிவு, Magazine கட்டுரைகள் அல்லது 1926-ஐ அழைக்க நான் உதவ முடியும்.',
+    en: 'I’m not sure I understood. Were you asking about a Sanasuma service, or would a calming activity help right now?',
+    si: 'ඔබ කියූ දේ මට හරියට තේරුණාදැයි විශ්වාස නැහැ. ඔබ Sanasuma සේවාවක් ගැනද අහන්නේ, නැත්නම් දැන් සන්සුන් ක්‍රියාකාරකමක් උදව් වේවිද?',
+    ta: 'நீங்கள் சொன்னதை நான் சரியாகப் புரிந்தேனா என்று உறுதியாக இல்லை. Sanasuma சேவையைப் பற்றிக் கேட்கிறீர்களா, அல்லது இப்போது அமைதியான செயல்பாடு உதவுமா?',
   };
 
   return {
     text: fallbackByLang[detectedLang] || fallbackByLang.en,
     intentId: 'fallback',
     confidence: prediction ? prediction.confidence : 0,
-    action: { label: 'Explore My well-being', hash: '#wellbeing' },
-    followUps: ['Guide me through breathing', 'How private is this?', 'Request a workshop'],
+    followUps: ['Guide me through breathing', 'Tell me about workshops'],
   };
 }
 
