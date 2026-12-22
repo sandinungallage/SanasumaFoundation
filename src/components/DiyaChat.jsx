@@ -340,7 +340,7 @@ export default function DiyaChat({
                 <p style={{ fontSize: '0.8rem', marginBottom: '0.6rem' }}>
                   Trained locally across <strong>{stats.intentCount}</strong> well-being intents and{' '}
                   <strong>{stats.utteranceCount}</strong> EN / සිංහල / தமிழ் phrases, with
-                  deterministic 1926 crisis escalation.
+                  deterministic crisis escalation with unverified contact placeholders.
                 </p>
 
                 <form onSubmit={handleAddTrainingPair}>

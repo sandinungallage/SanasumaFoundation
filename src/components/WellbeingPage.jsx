@@ -165,16 +165,16 @@ export default function WellbeingPage({
           <p style={{ maxWidth: '64ch', fontSize: '1.05rem' }}>
             Take a moment for yourself. Reflect on how you feel, understand your emotions, track
             your progress and build healthier everyday habits with your personal well-being space. A
-            safe and private space to understand yourself, one day at a time.
+            well-being space to reflect, one day at a time.
           </p>
 
           <div className="grid grid-4" style={{ marginTop: '1.5rem' }}>
             <div className="card">
               <strong style={{ display: 'block', marginBottom: '0.3rem', color: 'var(--primary)' }}>
-                Your Space. Your Privacy.
+                Your Space. Stored Locally.
               </strong>
               <p style={{ fontSize: '0.88rem', marginBottom: 0 }}>
-                Your personal mood records, journal entries and well-being goals are private. Only
+                Your personal mood records, journal entries and well-being goals are stored locally.
                 you can access your personal dashboard.
               </p>
             </div>
@@ -246,7 +246,7 @@ export default function WellbeingPage({
           >
             <Lock size={19} color="var(--primary)" style={{ flexShrink: 0 }} />
             <p style={{ margin: 0, fontSize: '0.92rem', color: 'var(--primary)' }}>
-              <strong>Only you can see this</strong> — Your moods and notes are private. Your
+              <strong>Stored in this browser</strong> — Your moods and notes are on this device. Anyone using this browser profile may access them. Your
               employer or school never sees them.
             </p>
           </div>
@@ -361,7 +361,7 @@ export default function WellbeingPage({
                         onChange={(e) => setNote(e.target.value)}
                       />
                       <span className="form-hint">
-                        Only you can read this. You can edit or delete it any time.
+                        Stored in this browser. You can edit or delete it any time.
                       </span>
                     </div>
 
@@ -654,7 +654,7 @@ export default function WellbeingPage({
             <div className="grid grid-2" style={{ alignItems: 'start', gap: '1.75rem' }}>
               <div className="card" style={{ padding: '1.75rem' }}>
                 <h2>Journal</h2>
-                <p>A private space for your thoughts. Only you can read this.</p>
+                <p>A private space for your thoughts. Stored in this browser.</p>
                 <form onSubmit={handleJournalSubmit}>
                   <div className="form-group">
                     <label className="form-label" htmlFor="journal-title">
@@ -867,8 +867,8 @@ export default function WellbeingPage({
 
               <ul style={{ paddingLeft: '1.25rem', color: 'var(--ink-muted)', display: 'grid', gap: '0.65rem' }}>
                 <li>
-                  <strong>Only you can see it.</strong> Your moods, notes, journal and goals are
-                  private to your account. Your employer, school or organisation never sees them.
+                  <strong>Stored in this browser.</strong> Your moods, notes, journal and goals are
+                  stored in this browser on this device. Anyone with access to this browser profile may be able to view them.
                 </li>
                 <li>
                   <strong>How it is stored.</strong> In this preview, your information is kept only
@@ -933,7 +933,7 @@ export default function WellbeingPage({
       {/* Add a goal Modal */}
       {goalModalOpen && (
         <div className="modal-backdrop" onClick={() => setGoalModalOpen(false)}>
-          <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
+          <div role="dialog" aria-modal="true" className="modal-panel" onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
               <h2 style={{ marginBottom: 0 }}>Add a goal</h2>
               <button

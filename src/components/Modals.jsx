@@ -26,7 +26,7 @@ export function EmergencyModal({ open, onClose }) {
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
+      <div role="dialog" aria-modal="true" className="modal-panel" onClick={(e) => e.stopPropagation()}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
           <span className="eyebrow" style={{ color: 'var(--danger)', marginBottom: 0 }}>
             Take a breath
@@ -42,7 +42,7 @@ export function EmergencyModal({ open, onClose }) {
         </div>
 
         <h2>You are not alone</h2>
-        <p>Choose how you would like to reach the National Mental Health Helpline.</p>
+        <p>Call the National Mental Health Helpline at 1926. Other contact methods require confirmation.</p>
 
         <div style={{ display: 'grid', gap: '0.75rem', marginBottom: '1.25rem' }}>
           <a
@@ -61,15 +61,14 @@ export function EmergencyModal({ open, onClose }) {
               <PhoneCall size={20} color="var(--danger)" />
               <div>
                 <strong style={{ display: 'block', color: 'var(--danger)' }}>Call 1926</strong>
-                <span style={{ fontSize: '0.86rem', color: '#6b2922' }}>Speak to someone now</span>
+                <span style={{ fontSize: '0.86rem', color: '#6b2922' }}>National Mental Health Helpline</span>
               </div>
             </div>
             <span style={{ fontWeight: 700, color: 'var(--danger)' }}>Call →</span>
           </a>
 
-          <a
-            href="sms:1926"
-            className="card card-interactive"
+          <div
+            className="card"
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -80,14 +79,14 @@ export function EmergencyModal({ open, onClose }) {
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
               <MessageSquare size={20} color="var(--primary)" />
               <div>
-                <strong style={{ display: 'block', color: 'var(--ink)' }}>SMS 1926</strong>
+                <strong style={{ display: 'block', color: 'var(--ink)' }}>SMS: [PLACEHOLDER]</strong>
                 <span style={{ fontSize: '0.86rem', color: 'var(--ink-muted)' }}>
-                  Send a text message
+                  SMS availability: [PLACEHOLDER]
                 </span>
               </div>
             </div>
             <span style={{ fontWeight: 700, color: 'var(--primary)' }}>SMS →</span>
-          </a>
+          </div>
 
           <div
             className="card"
@@ -102,7 +101,7 @@ export function EmergencyModal({ open, onClose }) {
             <div>
               <strong style={{ display: 'block', color: 'var(--ink)' }}>WhatsApp</strong>
               <span style={{ fontSize: '0.86rem', color: 'var(--ink-muted)' }}>
-                Number to be added by the foundation
+                WhatsApp details: [PLACEHOLDER]
               </span>
             </div>
             <span className="badge">Pending setup</span>
@@ -123,13 +122,12 @@ export function EmergencyModal({ open, onClose }) {
         >
           <ShieldAlert size={18} color="#b45309" style={{ flexShrink: 0, marginTop: 2 }} />
           <p style={{ margin: 0, fontSize: '0.88rem', color: '#78350f' }}>
-            If you or someone near you is in immediate danger, call <strong>119</strong> or go to
-            the nearest hospital.
+            For emergencies, follow local emergency guidance: [PLACEHOLDER].
           </p>
         </div>
 
         <p style={{ fontSize: '0.78rem', color: 'var(--ink-light)', marginBottom: 0 }}>
-          Helpline details should be checked before launch.
+          SMS and WhatsApp contact details: [PLACEHOLDER].
         </p>
       </div>
     </div>
@@ -187,7 +185,7 @@ export function AuthModal({ mode, onSwitchMode, onClose, onPreviewSignIn, showTo
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
+      <div role="dialog" aria-modal="true" className="modal-panel" onClick={(e) => e.stopPropagation()}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
           <strong style={{ color: 'var(--primary)', fontFamily: 'var(--font-display)' }}>
             SanasumaFoundation
@@ -512,7 +510,7 @@ export function ProfileModal({ open, profile, onSave, onClose, showToast }) {
 
   return (
     <div className="modal-backdrop" onClick={attemptClose}>
-      <div className="modal-panel modal-panel-wide" onClick={(e) => e.stopPropagation()}>
+      <div role="dialog" aria-modal="true" className="modal-panel modal-panel-wide" onClick={(e) => e.stopPropagation()}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
           <div>
             <h2 style={{ marginBottom: '0.1rem' }}>Your profile</h2>
@@ -759,9 +757,8 @@ export function ProfileModal({ open, profile, onSave, onClose, showToast }) {
           </div>
 
           <p style={{ fontSize: '0.82rem', color: 'var(--ink-light)' }}>
-            Only you can see this profile. It is never shown to other users, employers or partner
-            organisations, and is not used for advertising. In this preview it is saved only in
-            this browser.
+            Profile data is stored in this browser on this device.
+
           </p>
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.65rem' }}>
@@ -777,7 +774,7 @@ export function ProfileModal({ open, profile, onSave, onClose, showToast }) {
         {/* Discard changes dialog */}
         {confirmDiscard && (
           <div className="modal-backdrop" onClick={() => setConfirmDiscard(false)}>
-            <div className="modal-panel" style={{ maxWidth: 420 }} onClick={(e) => e.stopPropagation()}>
+            <div role="dialog" aria-modal="true" className="modal-panel" style={{ maxWidth: 420 }} onClick={(e) => e.stopPropagation()}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
                 <AlertCircle size={20} color="var(--accent)" />
                 <h3 style={{ marginBottom: 0 }}>Discard your changes?</h3>

@@ -324,7 +324,7 @@ export default function MagazinePage({ onNavigate }) {
       {/* Article Reader Modal */}
       {activeArticle && (
         <div className="modal-backdrop" onClick={() => setActiveArticle(null)}>
-          <div className="modal-panel modal-panel-wide" onClick={(e) => e.stopPropagation()}>
+          <div role="dialog" aria-modal="true" className="modal-panel modal-panel-wide" onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
               <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
                 <span className="badge badge-primary">{activeArticle.category}</span>
@@ -355,7 +355,7 @@ export default function MagazinePage({ onNavigate }) {
       {/* Video Preview Modal */}
       {activeVideo && (
         <div className="modal-backdrop" onClick={() => setActiveVideo(null)}>
-          <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
+          <div role="dialog" aria-modal="true" className="modal-panel" onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.85rem' }}>
               <span className="badge badge-primary">{activeVideo.language}</span>
               <button

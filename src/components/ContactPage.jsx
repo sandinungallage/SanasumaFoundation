@@ -85,7 +85,7 @@ export default function ContactPage({ showToast }) {
   const handleWsSubmit = (e) => {
     e.preventDefault();
     setWsSent(true);
-    showToast('Workshop request submitted (preview). Our team will be in touch.');
+    showToast('Workshop request shown in preview only; no request was sent.');
   };
 
   const handleDonateSubmit = (e) => {
@@ -148,7 +148,7 @@ export default function ContactPage({ showToast }) {
         <div className="container">
           <div className="card" style={{ padding: '2rem', maxWidth: 780, margin: '0 auto' }}>
             <h2>Send us a message</h2>
-            <p>Fill in the form and our team will get back to you.</p>
+            <p>Preview only: this form does not send your message.</p>
 
             {msgSent ? (
               <div
@@ -164,8 +164,7 @@ export default function ContactPage({ showToast }) {
                   <strong>Message received (Preview)</strong>
                 </div>
                 <p style={{ marginBottom: '0.85rem' }}>
-                  Thank you, {msgForm.name || 'friend'}. In the live release, this routes directly to
-                  Sanasuma Foundation.
+                  Thank you, {msgForm.name || 'friend'}. This is a local preview; no message was sent.
                 </p>
                 <button
                   type="button"
@@ -561,11 +560,7 @@ export default function ContactPage({ showToast }) {
                   way donations and financial resources are managed.
                 </p>
                 <p>
-                  We publish an Annual Financial Report every year, providing an overview of our
-                  income, expenditure and how funds are allocated towards our initiatives and
-                  programmes. These reports will be made publicly accessible through our website,
-                  allowing donors, partners and the wider community to understand how their
-                  contributions make a difference.
+                  Annual financial reporting and donation handling details: [PLACEHOLDER].
                 </p>
                 <p style={{ fontWeight: 600, color: 'var(--ink)', marginBottom: 0 }}>
                   We believe in making every contribution count and every transaction accountable.
@@ -579,12 +574,12 @@ export default function ContactPage({ showToast }) {
                 </div>
                 <div style={{ display: 'grid', gap: '0.55rem' }}>
                   {[
-                    ['Bank name', 'To be added'],
-                    ['Account name', 'Sanasuma Foundation'],
-                    ['Account number', 'To be added'],
-                    ['Branch', 'To be added'],
-                    ['Branch code', 'To be added'],
-                    ['Reference', 'To be added'],
+                    ['Bank name', '[PLACEHOLDER]'],
+                    ['Account name', '[PLACEHOLDER]'],
+                    ['Account number', '[PLACEHOLDER]'],
+                    ['Branch', '[PLACEHOLDER]'],
+                    ['Branch code', '[PLACEHOLDER]'],
+                    ['Reference', '[PLACEHOLDER]'],
                   ].map(([label, val]) => (
                     <div
                       key={label}
@@ -601,7 +596,7 @@ export default function ContactPage({ showToast }) {
                       <span style={{ color: 'var(--ink-muted)' }}>{label}</span>
                       <strong
                         style={{
-                          color: val === 'To be added' ? 'var(--ink-light)' : 'var(--ink)',
+                          color: val === '[PLACEHOLDER]' ? 'var(--ink-light)' : 'var(--ink)',
                           fontWeight: 600,
                         }}
                       >

@@ -54,6 +54,10 @@ export default function App() {
   const [profile, setProfile] = useState(() => loadProfile());
   const [auth, setAuth] = useState(() => loadAuth());
 
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
   const [emergencyOpen, setEmergencyOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [authMode, setAuthMode] = useState(null);
