@@ -5,6 +5,7 @@ import {
   Briefcase,
   Check,
   Compass,
+  HandHeart,
   GraduationCap,
   Headphones,
   Heart,
@@ -22,12 +23,48 @@ import { TRANSLATIONS } from '../i18n';
 
 export default function HomePage({ lang, onNavigate, onQuickMood, onOpenEmergency }) {
   const [selectedQuickMood, setSelectedQuickMood] = useState(null);
-  const [storyVisible, setStoryVisible] = useState(false);
-  const [storyPlaying, setStoryPlaying] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const storyRef = useRef(null);
-  const storyVideoRef = useRef(null);
+  const [impactStarted, setImpactStarted] = useState(false);
+  const [impactValues, setImpactValues] = useState([0, 0, 0]);
+  const impactRef = useRef(null);
   const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
+
+  useEffect(() => {
+    const node = impactRef.current;
+    if (!node || impactStarted) return undefined;
+    if (typeof IntersectionObserver === 'undefined') {
+      setImpactStarted(true);
+      return undefined;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setImpactStarted(true);
+        observer.disconnect();
+      }
+    }, { threshold: 0.25 });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [impactStarted]);
+
+  useEffect(() => {
+    if (!impactStarted) return undefined;
+    const targets = [50, 3, 2];
+    if (reducedMotion) {
+      setImpactValues(targets);
+      return undefined;
+    }
+    let frame;
+    const start = performance.now();
+    const duration = 1050;
+    const tick = (now) => {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setImpactValues(targets.map((target) => Math.round(target * eased)));
+      if (progress < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [impactStarted, reducedMotion]);
 
   useEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -36,43 +73,6 @@ export default function HomePage({ lang, onNavigate, onQuickMood, onOpenEmergenc
     preference.addEventListener?.('change', updatePreference);
     return () => preference.removeEventListener?.('change', updatePreference);
   }, []);
-
-  useEffect(() => {
-    const element = storyRef.current;
-    if (!element || typeof IntersectionObserver === 'undefined') {
-      setStoryVisible(true);
-      return undefined;
-    }
-    const observer = new IntersectionObserver(([entry]) => {
-      setStoryVisible(entry.isIntersecting);
-      if (!entry.isIntersecting) storyVideoRef.current?.pause();
-    }, { threshold: 0.2 });
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-
-  const playStory = () => {
-    const video = storyVideoRef.current;
-    if (!video) return;
-    video.currentTime = 0;
-    video.muted = false;
-    video.controls = true;
-    setStoryPlaying(true);
-    video.play().catch(() => setStoryPlaying(false));
-  };
-
-  const returnToPreview = () => {
-    const video = storyVideoRef.current;
-    if (!video) return;
-    video.pause();
-    video.currentTime = 0;
-    video.muted = true;
-    video.controls = false;
-    setStoryPlaying(false);
-    if (storyVisible && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      video.play().catch(() => {});
-    }
-  };
 
   const handleSelectQuick = (mood) => {
     setSelectedQuickMood(mood);
@@ -85,7 +85,7 @@ export default function HomePage({ lang, onNavigate, onQuickMood, onOpenEmergenc
       <section className="hero hero-with-video">
         <video
           className="hero-background-video"
-          src="/videos/hero.mp4"
+          src="/hero.mp4"
           muted
           autoPlay={!reducedMotion}
           loop
@@ -252,43 +252,6 @@ export default function HomePage({ lang, onNavigate, onQuickMood, onOpenEmergenc
           </div>
         </div>
 
-        <div className="container story-video-wrap">
-          <div
-            className={`story-video${storyVisible ? ' is-visible' : ''}${storyPlaying ? ' is-playing' : ''}`}
-            ref={storyRef}
-          >
-            <video
-              ref={storyVideoRef}
-              className="story-video-media"
-              src="/videos/hero.mp4"
-              poster="/images/hero-poster.jpg"
-              muted
-              autoPlay={!reducedMotion}
-              loop={!storyPlaying}
-              playsInline
-              preload="none"
-              aria-label="Sanasuma Foundation story video"
-              onEnded={returnToPreview}
-              onCanPlay={(event) => {
-                if (storyVisible && !storyPlaying && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                  event.currentTarget.play().catch(() => {});
-                }
-              }}
-            >
-              <track kind="captions" src="/videos/hero.vtt" srcLang="en" label="English" />
-            </video>
-            {!storyPlaying && (
-              <button className="story-video-overlay" type="button" onClick={playStory} aria-label="Play Watch our story with sound">
-                <span className="story-video-shade" aria-hidden="true" />
-                <span className="story-video-content">
-                  <span className="story-play-button" aria-hidden="true"><Video size={25} /></span>
-                  <span className="story-video-title">Watch our story</span>
-                  <span className="story-video-tagline">Peace in Every Mind, Hope in Every Heart</span>
-                </span>
-              </button>
-            )}
-          </div>
-        </div>
       </section>
 
       {/* Three gentle steps */}
@@ -523,72 +486,28 @@ export default function HomePage({ lang, onNavigate, onQuickMood, onOpenEmergenc
       </section>
 
       {/* Impact */}
-      <section className="section">
+      <section className="section impact-section" ref={impactRef}>
         <div className="container">
           <div className="section-header centered">
             <span className="eyebrow">Impact we have</span>
             <h2>Small steps, shared widely</h2>
           </div>
 
-          <div className="grid grid-3">
-            <div className="card" style={{ textAlign: 'center', padding: '2rem 1.5rem' }}>
-              <div
-                style={{
-                  fontFamily: 'var(--font-display)',
-                  fontSize: '2.85rem',
-                  color: 'var(--primary)',
-                  lineHeight: 1.1,
-                  marginBottom: '0.35rem',
-                }}
-              >
-                [PLACEHOLDER]
-              </div>
-              <p style={{ fontWeight: 600, color: 'var(--ink)', marginBottom: 0 }}>
-                People benefited
-              </p>
-            </div>
-            <div className="card" style={{ textAlign: 'center', padding: '2rem 1.5rem' }}>
-              <div
-                style={{
-                  fontFamily: 'var(--font-display)',
-                  fontSize: '2.85rem',
-                  color: 'var(--primary)',
-                  lineHeight: 1.1,
-                  marginBottom: '0.35rem',
-                }}
-              >
-                [PLACEHOLDER]
-              </div>
-              <p style={{ fontWeight: 600, color: 'var(--ink)', marginBottom: 0 }}>Workshops done</p>
-            </div>
-            <div className="card" style={{ textAlign: 'center', padding: '2rem 1.5rem' }}>
-              <div
-                style={{
-                  fontFamily: 'var(--font-display)',
-                  fontSize: '2.85rem',
-                  color: 'var(--primary)',
-                  lineHeight: 1.1,
-                  marginBottom: '0.35rem',
-                }}
-              >
-                [PLACEHOLDER]
-              </div>
-              <p style={{ fontWeight: 600, color: 'var(--ink)', marginBottom: 0 }}>
-                Projects and collabs
-              </p>
-            </div>
+          <div className="grid grid-3 impact-grid">
+            {[
+              { value: impactValues[0], suffix: '+', label: 'People Benefited', Icon: Users },
+              { value: impactValues[1], suffix: '', label: 'Workshops Conducted', Icon: Wind },
+              { value: impactValues[2], suffix: '', label: 'Projects & Collaborations', Icon: HandHeart },
+            ].map(({ value, suffix, label, Icon }, index) => (
+              <article className="card impact-card" key={label} style={{ '--impact-order': index }}>
+                <span className="impact-icon" aria-hidden="true"><Icon size={22} strokeWidth={1.7} /></span>
+                <div className="impact-number" aria-label={`${index === 0 ? '50 plus' : [3, 2][index - 1]} ${label.toLowerCase()}`}>
+                  {value}{suffix}
+                </div>
+                <p>{label}</p>
+              </article>
+            ))}
           </div>
-          <p
-            style={{
-              textAlign: 'center',
-              fontSize: '0.82rem',
-              color: 'var(--ink-light)',
-              marginTop: '1rem',
-              marginBottom: 0,
-            }}
-          >
-            Verified impact figures: [PLACEHOLDER].
-          </p>
         </div>
       </section>
 
