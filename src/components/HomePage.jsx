@@ -125,6 +125,8 @@ export default function HomePage({ lang, onNavigate, onQuickMood, onOpenEmergenc
                   key={m.id}
                   type="button"
                   className={`mood-chip ${selectedQuickMood?.id === m.id ? 'selected' : ''}`}
+                  aria-pressed={selectedQuickMood?.id === m.id}
+                  aria-label={`I'm feeling ${m.label}`}
                   onClick={() => handleSelectQuick(m)}
                 >
                   <span style={{ fontSize: '1.4rem' }} aria-hidden="true">
